@@ -10,6 +10,8 @@ Image=localhost/protobot:{{ item }}
 Pull=never
 ContainerName=protobot-{{ item }}
 EnvironmentFile={{ protobot_config_dir }}/{{ item }}.env
+# Lets the bot tell preview from production.
+Environment=PROTOBOT_ENV={{ item }}
 # The image runs as 65534 (nobody).
 # Mapping that to the protobot user keeps files in the data volume owned by
 # protobot on the host.

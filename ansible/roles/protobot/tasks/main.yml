@@ -9,7 +9,7 @@
     state: present
 
 - name: Create the protobot user
-  tags: [install]
+  tags: [install, always]
   ansible.builtin.user:
     name: "{{ protobot_user }}"
     system: true
