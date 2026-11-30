@@ -1,0 +1,72 @@
+// Managed by Ansible.
+loki.write "monitoring" {
+  endpoint {
+    url = "{{ alloy_loki_url }}"
+  }
+}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "session-[0-9]+\\.scope"
+    target_label  = "unit"
+    replacement   = "session.scope"
+  }
+
+  rule {
+    source_labels = ["__journal__systemd_user_unit"]
+    target_label  = "user_unit"
+  }
+
+  rule {
+    source_labels = ["__journal_container_name"]
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+
+  rule {
+    source_labels = ["unit"]
+    regex         = "(.+?)(?:\\.service)?"
+    target_label  = "service_name"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["user_unit"]
+    regex         = "(.+?)(?:\\.service)?"
+    target_label  = "service_name"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["container"]
+    regex         = "(.+)"
+    target_label  = "service_name"
+  }
+}
+
+loki.source.journal "system" {
+  max_age       = "{{ alloy_journal_max_age }}"
+  relabel_rules = loki.relabel.journal.rules
+  forward_to    = [loki.write.monitoring.receiver]
+  labels        = {
+    job  = "journal",
+    host = "{{ inventory_hostname }}",
+    role = "{{ alloy_node.role }}",
+{% if alloy_node.layer is defined %}
+    layer = "{{ alloy_node.layer }}",
+    crit  = "{{ alloy_node.crit }}",
+{% endif %}
+  }
+}

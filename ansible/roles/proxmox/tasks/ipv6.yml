@@ -17,6 +17,7 @@
               address {{ proxmox_ipv6_cidr }}
               accept_ra 2
               autoconf 0
+       post-up sysctl -w net.ipv6.conf.{{ proxmox_ipv6_iface }}.accept_ra=2
   when: >-
     (_proxmox_ifaces.content | b64decode)
     is not search('(?m)^iface ' ~ (proxmox_ipv6_iface | regex_escape) ~ ' inet6 ')
@@ -36,6 +37,7 @@
     - { key: address, value: "{{ proxmox_ipv6_cidr }}" }
     - { key: accept_ra, value: "2" }
     - { key: autoconf, value: "0" }
+    - { key: post-up, value: "sysctl -w net.ipv6.conf.{{ proxmox_ipv6_iface }}.accept_ra=2" }
   loop_control:
     label: "{{ item.key }}"
   notify: Reload networking

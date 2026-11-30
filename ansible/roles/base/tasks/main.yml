@@ -191,9 +191,10 @@
 
 # Cloud hosts can't reach Loki yet
 - name: Ship logs to Loki
-  ansible.builtin.import_tasks: alloy.yml
-  when: not base_is_cloud
+  ansible.builtin.import_role:
+    name: alloy
   tags: [alloy]
+  when: not base_is_cloud
 
 - name: Keep SSH host keys across cloud-init instance changes
   tags: [config]

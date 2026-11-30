@@ -9,7 +9,7 @@
 			roll_keep_for {{ caddy_access_log_keep }}
 		}
 {% else %}
-		output file /var/log/caddy/caddy.log
+		output stderr
 {% endif %}
 		format json
 	}

@@ -62,3 +62,8 @@
          {'show_argv': ['proxmox-backup-manager', 'notification', 'matcher', 'show', 'default-matcher', '--output-format', 'json'],
           'set_argv': ['proxmox-backup-manager', 'notification', 'matcher', 'update', 'default-matcher'],
           'delete_style': 'repeat'} }}
+
+- name: Ship logs to Loki
+  ansible.builtin.import_role:
+    name: alloy
+  tags: [alloy]
