@@ -94,6 +94,35 @@
   when: lookup('vars', 'wings_config_' + inventory_hostname, default='') | length > 0
   no_log: true
 
+- name: Read the node config
+  tags: [config]
+  ansible.builtin.slurp:
+    src: /etc/pelican/config.yml
+  register: _wings_config
+  failed_when: false
+  no_log: true
+
+# Wings owns this file and rewrites it when the panel pushes changes.
+# Only touch it when the log driver is wrong, so the panel's layout survives otherwise.
+- name: Set the container log driver
+  tags: [config]
+  ansible.builtin.copy:
+    content: >-
+      {{ _wings_config_data | combine({'docker': _wings_config_data.docker
+      | combine({'log_config': {'type': wings_container_log_driver, 'config': {}}})})
+      | to_nice_yaml(indent=2) }}
+    dest: /etc/pelican/config.yml
+    owner: root
+    group: root
+    mode: "0600"
+  vars:
+    _wings_config_data: "{{ _wings_config.content | b64decode | from_yaml }}"
+  when:
+    - _wings_config.content is defined
+    - "(_wings_config_data.docker.log_config | default({})) != {'type': wings_container_log_driver, 'config': {}}"
+  no_log: true
+  notify: Restart wings
+
 - name: Install the Wings unit
   tags: [service]
   ansible.builtin.copy:
@@ -142,7 +171,7 @@
     state: enabled
 
 - name: Check for a node config
-  tags: [service]
+  tags: [config, service]
   ansible.builtin.stat:
     path: /etc/pelican/config.yml
   register: wings_config_file

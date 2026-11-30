@@ -111,7 +111,8 @@ CI runs the same hooks on every push and pull request.
 - [ ] Identity Provider
 - [ ] Firewall/switch management(?)
 - [ ] More Grafana dashboards
-- [ ] Logs and SNMP into monitoring server
+- [x] Logs into monitoring server
+- [ ] SNMP into monitoring server
 - [ ] Show connections in Netbox
 - [x] Proxmox answer files
 - [ ] Rebuild all "legacy" lab hosts in code
@@ -135,3 +136,5 @@ CI runs the same hooks on every push and pull request.
 - [ ] Add public status page
 - [ ] Add a cool MOTD to all servers :)
 - [ ] Move from GitLab remote state (maybe to Cloudflare R2?)
+- [ ] Build a ProtoBot dashboard
+- [ ] Scrape Prometheus metrics from PVE and PBS
