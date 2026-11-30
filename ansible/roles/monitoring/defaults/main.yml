@@ -52,6 +52,9 @@ monitoring_scrape_jobs:
   caddy:
     port: 9180
     roles: ["caddy"]
+  loki:
+    port: 3100
+    roles: ["monitoring"]
 
 # Every active printer in devices.yaml with an address.
 monitoring_printers: >-

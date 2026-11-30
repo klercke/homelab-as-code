@@ -153,6 +153,10 @@ role_services:
       protocol: "udp"
       ports: [8514]
       description: "Prometheus exporter for collecting metrics from Prusa printers."
+    - name: "Loki"
+      protocol: "tcp"
+      ports: [3100]
+      description: "Loki log collection endpoint."
 
   hypervisor:
     - name: "Proxmox VE"

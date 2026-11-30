@@ -7,6 +7,8 @@ server:
   http_listen_port: {{ loki_port }}
   grpc_listen_port: 9096
   log_level: warn
+  # Only used inside the single binary
+  grpc_listen_address: 127.0.0.1
 
 common:
   instance_addr: 127.0.0.1
