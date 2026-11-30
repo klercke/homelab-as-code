@@ -1,6 +1,6 @@
 ---
-wings_version: "v1.0.0-rc.1"
-wings_sha256: "19dda386e02041da1f1fbcc73f34e4bb01c1fbc2d499aac79a6be3a51ba7f0e8"
+wings_version: "v1.0.0-rc.3"
+wings_sha256: "36d62d41d6112e9cc855e0f75fd6cd07c3e541363c5ddb74df48c297a1af8bf4"
 
 wings_data_device: /dev/sdb
 wings_data_label: wings-data
@@ -17,3 +17,6 @@ wings_api_allowed_hosts:
   - 10.0.70.10 # edge01
   - 10.0.20.40 # pelican-panel (temp) TODO remove
   - 10.0.20.30 # pelican01
+
+# Game server output goes to the journal, where Alloy ships it to Loki.
+wings_container_log_driver: "journald"

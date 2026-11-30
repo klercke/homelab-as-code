@@ -1,0 +1,43 @@
+---
+- name: Install Loki
+  tags: [install]
+  ansible.builtin.dnf:
+    name: loki
+    state: present
+
+- name: Create Loki data directory
+  tags: [config]
+  ansible.builtin.file:
+    path: "{{ monitoring_data_dir }}/loki"
+    state: directory
+    owner: loki
+    group: loki
+    mode: "0750"
+
+- name: Configure Loki
+  tags: [config]
+  ansible.builtin.template:
+    src: loki.yml.j2
+    dest: /etc/loki/config.yml
+    owner: root
+    group: loki
+    mode: "0640"
+  notify: Restart loki
+
+- name: Allow hosts to push logs
+  tags: [firewall]
+  ansible.posix.firewalld:
+    rich_rule: >-
+      rule family={{ 'ipv6' if ':' in item else 'ipv4' }} source address={{ item }}
+      port port={{ loki_port }} protocol=tcp accept
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ loki_push_allowed }}"
+
+- name: Enable Loki
+  tags: [service]
+  ansible.builtin.systemd_service:
+    name: loki
+    enabled: true
+    state: started

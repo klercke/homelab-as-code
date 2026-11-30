@@ -1,0 +1,12 @@
+---
+# Loki push endpoint on the monitoring host.
+alloy_loki_url: >-
+  http://[{{ (hlac.hosts | dict2items | selectattr('value.role', 'equalto', 'monitoring')
+  | first).value.ipv6 }}]:3100/loki/api/v1/push
+
+# How far back Alloy reads the journal on first start.
+alloy_journal_max_age: "24h"
+
+# VMs come from hlac.hosts.
+# Proxmox hosts and PBS come from hlac.devices, which has no layer or crit.
+alloy_node: "{{ hlac.hosts[inventory_hostname] | default(hlac.devices[inventory_hostname]) }}"

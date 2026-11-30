@@ -1,0 +1,79 @@
+---
+# Alloy ships the system journal to Loki.
+# That covers systemd services and Podman containers.
+- name: Install Grafana repo
+  tags: [install]
+  ansible.builtin.yum_repository:
+    name: grafana
+    description: "Grafana OSS"
+    baseurl: "https://rpm.grafana.com"
+    gpgkey: "https://rpm.grafana.com/gpg.key"
+    gpgcheck: true
+    repo_gpgcheck: true
+    enabled: true
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Download Grafana apt key
+  tags: [install]
+  ansible.builtin.get_url:
+    url: https://apt.grafana.com/gpg.key
+    dest: /etc/apt/keyrings/grafana.asc
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts.os_family == "Debian"
+
+- name: Add Grafana apt repository
+  tags: [install]
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/grafana.sources
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: https://apt.grafana.com
+      Suites: stable
+      Components: main
+      Signed-By: /etc/apt/keyrings/grafana.asc
+  when: ansible_facts.os_family == "Debian"
+
+- name: Install Alloy
+  tags: [install]
+  ansible.builtin.dnf:
+    name: alloy
+    state: present
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Install Alloy
+  tags: [install]
+  ansible.builtin.apt:
+    name: alloy
+    state: present
+    update_cache: true
+  when: ansible_facts.os_family == "Debian"
+
+- name: Let Alloy read the journal
+  tags: [config]
+  ansible.builtin.user:
+    name: alloy
+    groups: systemd-journal
+    append: true
+  notify: Restart alloy
+
+- name: Write Alloy config
+  tags: [config]
+  ansible.builtin.template:
+    src: config.alloy.j2
+    dest: /etc/alloy/config.alloy
+    owner: root
+    group: alloy
+    mode: "0640"
+  notify: Restart alloy
+
+- name: Enable Alloy
+  tags: [config]
+  ansible.builtin.systemd_service:
+    name: alloy
+    enabled: true
+    state: started
