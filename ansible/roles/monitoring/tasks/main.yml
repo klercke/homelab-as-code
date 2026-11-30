@@ -20,6 +20,10 @@
   ansible.builtin.import_tasks: prometheus.yml
   tags: [prometheus]
 
+- name: Install Loki
+  ansible.builtin.import_tasks: loki.yml
+  tags: [loki]
+
 - name: Install Grafana
   ansible.builtin.import_tasks: grafana.yml
   tags: [grafana]

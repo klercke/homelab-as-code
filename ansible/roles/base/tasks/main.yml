@@ -189,6 +189,12 @@
   ansible.builtin.import_tasks: node_exporter.yml
   tags: [node_exporter]
 
+# Cloud hosts can't reach Loki yet
+- name: Ship logs to Loki
+  ansible.builtin.import_tasks: alloy.yml
+  when: not base_is_cloud
+  tags: [alloy]
+
 - name: Keep SSH host keys across cloud-init instance changes
   tags: [config]
   ansible.builtin.copy:

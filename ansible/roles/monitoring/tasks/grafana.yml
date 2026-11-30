@@ -1,15 +1,4 @@
 ---
-- name: Install Grafana repo
-  tags: [install]
-  ansible.builtin.yum_repository:
-    name: grafana
-    description: "Grafana OSS"
-    baseurl: "https://rpm.grafana.com"
-    gpgkey: "https://rpm.grafana.com/gpg.key"
-    gpgcheck: true
-    repo_gpgcheck: true
-    enabled: true
-
 - name: Install Grafana
   tags: [install]
   ansible.builtin.dnf:

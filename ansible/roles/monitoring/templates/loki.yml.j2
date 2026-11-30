@@ -1,0 +1,45 @@
+# Managed by Ansible.
+# Single binary.
+# Filesystem storage on the monitoring data volume.
+auth_enabled: false
+
+server:
+  http_listen_port: {{ loki_port }}
+  grpc_listen_port: 9096
+  log_level: warn
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: {{ monitoring_data_dir }}/loki
+  storage:
+    filesystem:
+      chunks_directory: {{ monitoring_data_dir }}/loki/chunks
+      rules_directory: {{ monitoring_data_dir }}/loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: "2026-11-01"
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  retention_period: {{ loki_retention }}
+  allow_structured_metadata: true
+  volume_enabled: true
+
+# Retention is enforced by the compactor, which deletes expired chunks
+compactor:
+  working_directory: {{ monitoring_data_dir }}/loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false

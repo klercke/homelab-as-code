@@ -56,6 +56,13 @@ resource "opnsense_firewall_alias" "edge_scrape_ports" {
   description = "node_exporter and Caddy metrics on edge hosts. Managed by hlac."
 }
 
+# What hosts push to monitoring01: Loki's ingest API.
+resource "opnsense_firewall_alias" "loki_ports" {
+  name        = "port_loki"
+  type        = "port"
+  content     = ["3100"]
+  description = "Loki push API on monitoring hosts. Managed by hlac."
+}
 
 # Public resolvers the DMZ may query directly:
 # - cloud-init's bootstrap resolver (Quad9)

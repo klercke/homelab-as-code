@@ -1,0 +1,116 @@
+---
+# Alloy ships the system journal to Loki.
+# That covers systemd services and Podman containers.
+- name: Install Grafana repo
+  tags: [install]
+  ansible.builtin.yum_repository:
+    name: grafana
+    description: "Grafana OSS"
+    baseurl: "https://rpm.grafana.com"
+    gpgkey: "https://rpm.grafana.com/gpg.key"
+    gpgcheck: true
+    repo_gpgcheck: true
+    enabled: true
+
+- name: Install Alloy
+  tags: [install]
+  ansible.builtin.dnf:
+    name: alloy
+    state: present
+
+# Without this group Alloy only sees its own logs
+- name: Let Alloy read the journal
+  tags: [install]
+  ansible.builtin.user:
+    name: alloy
+    groups: systemd-journal
+    append: true
+  notify: Restart alloy
+
+- name: Configure Alloy
+  tags: [config]
+  ansible.builtin.copy:
+    dest: /etc/alloy/config.alloy
+    owner: root
+    group: alloy
+    mode: "0640"
+    content: |
+      // Managed by Ansible.
+      // Labels match the Prometheus targets so logs and metrics line up.
+      loki.write "monitoring" {
+        endpoint {
+          url = "{{ base_loki_url }}"
+        }
+      }
+
+
+        loki.relabel "journal" {
+        forward_to = []
+
+        rule {
+          source_labels = ["__journal__systemd_unit"]
+          target_label  = "unit"
+        }
+        // Each SSH or Ansible login gets its own session-N.scope.
+        // Fold them into one stream instead of one per login.
+        rule {
+          source_labels = ["__journal__systemd_unit"]
+          regex         = "session-[0-9]+\\.scope"
+          target_label  = "unit"
+          replacement   = "session.scope"
+        }
+        rule {
+          source_labels = ["__journal__systemd_user_unit"]
+          target_label  = "user_unit"
+        }
+        rule {
+          source_labels = ["__journal_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__journal_priority_keyword"]
+          target_label  = "level"
+        }
+
+        // Logs Drilldown groups by service_name.
+        // Set it from the most specific source: container, then user unit, then
+        // system unit, each without its .service suffix.
+        rule {
+          source_labels = ["unit"]
+          regex         = "(.+?)(?:\\.service)?"
+          target_label  = "service_name"
+          replacement   = "$1"
+        }
+        rule {
+          source_labels = ["user_unit"]
+          regex         = "(.+?)(?:\\.service)?"
+          target_label  = "service_name"
+          replacement   = "$1"
+        }
+        rule {
+          source_labels = ["container"]
+          regex         = "(.+)"
+          target_label  = "service_name"
+        }
+      }
+
+      loki.source.journal "system" {
+        forward_to    = [loki.write.monitoring.receiver]
+        relabel_rules = loki.relabel.journal.rules
+        max_age       = "24h"
+        labels        = {
+          job   = "journal",
+          host  = "{{ inventory_hostname }}",
+          role  = "{{ hlac.hosts[inventory_hostname].role }}",
+          layer = "{{ hlac.hosts[inventory_hostname].layer }}",
+          crit  = "{{ hlac.hosts[inventory_hostname].crit }}",
+        }
+      }
+  notify: Restart alloy
+
+- name: Enable Alloy
+  tags: [service]
+  ansible.builtin.systemd_service:
+    name: alloy
+    enabled: true
+    state: started

@@ -44,3 +44,8 @@ node_exporter_port: 9100
 
 # Scraped by monitoring01
 node_exporter_allowed_cidr: "10.0.20.20/32"
+
+# Logs go to Loki on the monitoring host
+base_loki_url: >-
+  http://[{{ (hlac.hosts | dict2items | selectattr('value.role', 'equalto', 'monitoring')
+  | first).value.ipv6 }}]:3100/loki/api/v1/push

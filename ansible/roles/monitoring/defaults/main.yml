@@ -13,6 +13,14 @@ prometheus_scrape_interval: "30s"
 
 grafana_port: 3000
 
+loki_port: 3100
+# Loki deletes by age, not size :(
+loki_retention: "720h"
+# Every host in the site pushes logs here
+loki_push_allowed:
+  - "{{ hlac.sites.home.prefix_v4 }}"
+  - "{{ hlac.sites.home.prefix_v6 }}"
+
 # Grafana.com dashboard IDs, fetched and provisioned as files
 grafana_dashboards:
   - { id: 1860, name: "node-exporter-full" }
