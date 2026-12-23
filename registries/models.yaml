@@ -5,9 +5,8 @@
 #
 #   LiteLLM config      rendered by the llm role on llm01. Every model,
 #                       embedding and cloud entry becomes a route.
-#   llama-swap config   built by the NixOS llmWorker module on each worker
-#                       from the entries listed for it. Workers hold no model
-#                       decisions of their own.
+#   llama-swap config   built by the NixOS llmWorker module on thor and by the
+#                       `inference` Ansible role for hlac hosts.
 #
 # thor has one 16 GB card shared with the desktop, so llama-swap keeps one
 # model loaded at a time and swaps on request. The first request to a model
@@ -25,7 +24,10 @@
 workers:
   thor:
     url: "http://10.0.10.213:8467"
-    description: "Desktop. RX 6800 XT, 16 GB. Offline while gaming."
+    description: "Desktop. Not always online."
+  inference01:
+    url: "http://10.0.20.30:8467"
+    description: "HLAC-managed VM with GPU acceleration."
 
 models:
   # OpenCode pair (plan-local / build-local agents)
@@ -97,6 +99,15 @@ models:
     ctx: 32768
     ttl: 600
     args: "-fa on --temp 1.0 --top-p 0.95 --top-k 64"
+
+  # Always-on utility model on inference01.
+  gemma-12b-utility:
+    worker: "inference01"
+    hf: "unsloth/gemma-4-12b-it-qat-GGUF:UD-Q4_K_XL"
+    ctx: 16384
+    ttl: 0  # keeps the model loaded 24/7
+    thinking: false
+    args: "--no-mmproj-offload -fa on -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 64"
 
 # Served on llm01's CPU by the llm role, not on a worker: Open WebUI needs
 # embeddings for documents and web search even while thor is off.

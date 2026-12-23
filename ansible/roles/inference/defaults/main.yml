@@ -1,0 +1,20 @@
+---
+# llama.cpp's Vulkan server image with llama-swap added.
+inference_image: "ghcr.io/mostlygeek/llama-swap:v285-vulkan-b13597"
+
+# Must match this worker's url in registries/models.yaml.
+inference_port: 8467
+inference_listen: "{{ hlac.hosts[inventory_hostname].ipv4 }}"
+
+# llama-swap has no auth, so only the gateway may connect.
+inference_gateway: "llm01"
+
+inference_config_dir: /etc/llama-swap
+
+# Model cache on the data disk so a rebuild doesn't download everything again.
+inference_cache_dir: /var/lib/llama-swap
+inference_data_device: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+inference_data_label: models
+
+# The image runs as this user.
+inference_container_uid: 10001

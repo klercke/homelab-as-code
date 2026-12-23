@@ -1,0 +1,5 @@
+---
+- name: GPU inference worker
+  hosts: tag_role_inference
+  roles:
+    - inference

@@ -170,7 +170,7 @@ hosts:
     layer: "l1"  # Really l2 (a workload); moves when a workloads module exists
     role: "llm"
     crit: 4
-    node: "pve01"
+    node: "pve02"
     cores: 2
     memory: 5120
     memory_min: 4096
@@ -184,7 +184,7 @@ hosts:
     layer: "l1"  # Really l2 (a workload); moves when a workloads module exists
     role: "immich"
     crit: 3
-    node: "pve01"
+    node: "pve02"
     cores: 4
     memory: 4096
     memory_min: 3072
@@ -299,4 +299,19 @@ hosts:
     memory: 2048
     disk: 16
     description: "Edge proxy for public-facing HTTP(S) services."
+    ipv6: true
+
+  inference01:
+    vlan: "home-servers"
+    host_octet: 30
+    layer: "l1"  # Really l2 (a workload); moves when a workloads module exists
+    role: "inference"
+    crit: 4
+    node: "pve01"
+    cores: 4
+    memory: 6144
+    disk: 32
+    data_disk: 64
+    gpu: "rx7600"
+    description: ""
     ipv6: true

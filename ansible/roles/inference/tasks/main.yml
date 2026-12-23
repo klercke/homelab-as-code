@@ -1,0 +1,152 @@
+---
+- name: Load the model registry
+  tags: [always]
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/../../registries/models.yaml"
+    name: llm_models
+
+- name: Check models.yaml points at this worker
+  tags: [always]
+  ansible.builtin.assert:
+    that: llm_models.workers[inventory_hostname].url == 'http://' ~ inference_listen ~ ':' ~ inference_port
+    fail_msg: "models.yaml has a different url for {{ inventory_hostname }} than where it listens."
+
+- name: Look for the data device
+  tags: [install]
+  ansible.builtin.stat:
+    path: "{{ inference_data_device }}"
+  register: _inference_data_dev
+
+- name: Verify data device exists
+  tags: [install]
+  ansible.builtin.assert:
+    that: _inference_data_dev.stat.exists
+    fail_msg: "{{ inference_data_device }} not present. Check the scsi1 disk in Terraform."
+
+- name: Create filesystem on data device
+  tags: [install]
+  community.general.filesystem:
+    fstype: xfs
+    dev: "{{ inference_data_device }}"
+    opts: "-L {{ inference_data_label }}"
+
+- name: Mount data volume
+  tags: [install]
+  ansible.posix.mount:
+    path: "{{ inference_cache_dir }}"
+    src: "LABEL={{ inference_data_label }}"
+    fstype: xfs
+    opts: defaults,noatime
+    state: mounted
+
+# amdgpu ships in kernel-modules and the card's firmware in linux-firmware.
+- name: Install the GPU driver and firmware
+  tags: [install]
+  ansible.builtin.dnf:
+    name:
+      - kernel-modules
+      - linux-firmware
+    state: present
+  register: _inference_driver
+
+- name: Reboot into the GPU driver
+  tags: [install]
+  ansible.builtin.reboot:
+    reboot_timeout: 600
+  when: _inference_driver is changed
+
+- name: Look for the GPU's render node
+  tags: [install]
+  ansible.builtin.stat:
+    path: /dev/dri/renderD128
+  register: _inference_render
+
+- name: Verify the GPU is visible
+  tags: [install]
+  ansible.builtin.assert:
+    that: _inference_render.stat.exists
+    fail_msg: "No /dev/dri/renderD128. Check vfio on the host, then dmesg | grep amdgpu here."
+
+- name: Install podman
+  tags: [install]
+  ansible.builtin.dnf:
+    name: podman
+    state: present
+
+- name: Let containers use the GPU
+  tags: [config]
+  ansible.posix.seboolean:
+    name: container_use_dri_devices
+    state: true
+    persistent: true
+
+- name: Look up the render group
+  tags: [config]
+  ansible.builtin.getent:
+    database: group
+    key: render
+
+- name: Create the config directory
+  tags: [config]
+  ansible.builtin.file:
+    path: "{{ inference_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Let the container own the model cache
+  tags: [config]
+  ansible.builtin.file:
+    path: "{{ inference_cache_dir }}"
+    state: directory
+    owner: "{{ inference_container_uid }}"
+    group: "{{ inference_container_uid }}"
+    mode: "0750"
+
+- name: Write the llama-swap config
+  tags: [config]
+  ansible.builtin.template:
+    src: llama-swap.yaml.j2
+    dest: "{{ inference_config_dir }}/config.yaml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart llama-swap
+
+# Pull outside systemd so a slow pull can't run past TimeoutStartSec.
+- name: Pull the container image
+  tags: [install]
+  ansible.builtin.shell:
+    cmd: podman image exists "{{ inference_image }}" && echo present || podman pull --quiet "{{ inference_image }}"
+  register: _inference_pull
+  changed_when: "'present' not in _inference_pull.stdout"
+  async: 3600
+  poll: 15
+
+- name: Install the quadlet
+  tags: [config]
+  ansible.builtin.template:
+    src: llama-swap.container.j2
+    dest: /etc/containers/systemd/llama-swap.container
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart llama-swap
+
+- name: Allow the gateway to llama-swap
+  tags: [firewall]
+  ansible.posix.firewalld:
+    rich_rule: "rule family=ipv4 source address={{ hlac.hosts[inference_gateway].ipv4 }}/32 port port={{ inference_port }} protocol=tcp accept"
+    permanent: true
+    immediate: true
+    state: enabled
+
+# Quadlet units are generated, so they can't be enabled; WantedBy in the
+# .container file handles boot. This only starts it the first time.
+- name: Start llama-swap
+  tags: [service]
+  ansible.builtin.systemd_service:
+    name: llama-swap
+    state: started
+    daemon_reload: true

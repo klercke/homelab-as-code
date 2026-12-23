@@ -120,6 +120,12 @@ role_services:
       ports: [8080]
       description: "Chat UI. Talks only to LiteLLM."
 
+  inference:
+    - name: "llama-swap"
+      protocol: "tcp"
+      ports: [8467]
+      description: ""
+
   immich:
     - name: "Immich"
       protocol: "tcp"

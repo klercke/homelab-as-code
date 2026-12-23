@@ -287,3 +287,30 @@ check "cloud_host_names_unique" {
     error_message = "A cloud host in cloud.yaml has the same name as a host or device."
   }
 }
+
+check "gpu_hosts" {
+  assert {
+    condition = alltrue([
+      for name, h in local.hosts : contains(keys(try(local.devices[h.node].pci_devices, {})), h.gpu)
+      if try(h.gpu, null) != null
+    ])
+    error_message = "A host's gpu is not listed in its node's pci_devices in devices.yaml."
+  }
+
+  assert {
+    condition = alltrue([
+      for name, h in local.hosts : try(h.memory_min, null) == null
+      if try(h.gpu, null) != null
+    ])
+    error_message = "A host with a gpu sets memory_min, but passthrough pins all of its memory."
+  }
+
+  assert {
+    condition = length(distinct([
+      for name, h in local.hosts : "${h.node}/${h.gpu}" if try(h.gpu, null) != null
+      ])) == length([
+      for name, h in local.hosts : name if try(h.gpu, null) != null
+    ])
+    error_message = "Two hosts in hosts.yaml pass through the same PCI device."
+  }
+}
