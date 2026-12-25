@@ -8,11 +8,12 @@ Each client is identified by its LiteLLM key alias.
 Keys with no mapping get no persona, so scripts and benchmarks see the raw models.
 
 - `system` files go to every model.
-- `personal` entries are not files here.
-  They name secrets in `secrets/platform.sops.yaml`, and go to local models only.
-  Personal context stays encrypted in this repo and never reaches a cloud model.
+- `shareable` entries are not files here.
+  They name secrets in `secrets/platform.sops.yaml`, and go to every model, cloud included.
+- `private` entries name secrets the same way, and go to local models only.
+  Private context stays encrypted in this repo and never reaches a cloud model.
 
-`{{USER_NAME}}` is replaced with the Open WebUI user's name for local models, and with "the user" for cloud models.
+`{{USER_NAME}}` is replaced with the Open WebUI user's name for models that get the private tier, and with "the user" for all others.
 The gateway appends the current date and time to every prompt.
 
 Write one sentence per line.

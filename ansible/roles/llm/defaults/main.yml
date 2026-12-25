@@ -44,12 +44,16 @@ llm_embed_cache_dir: /var/lib/llm-embed
 # Hard cap so a runaway batch can't push LiteLLM or Open WebUI out of memory
 llm_embed_memory_limit: "1g"
 
-# Huginn's persona, injected by LiteLLM (files/persona.py). Each key alias
-# maps to prompt files from prompts/ in hlac (`system`, sent to every model)
-# and to SOPS secrets in platform.sops.yaml (`personal`, sent to local models
-# only), concatenated in order. Personal context never lands in the public
-# repo or reaches a cloud model. Keys not listed here get no persona, which
-# keeps scripts and benchmarks on the raw models.
+# Huginn's persona, injected by LiteLLM (files/persona.py).
+# Each key alias maps to prompt files from prompts/ in hlac (`system`, sent to
+# every model) and to SOPS secrets in platform.sops.yaml, concatenated in order.
+# `shareable` secrets go to every model, cloud included.
+# `private` secrets go only to deployments marked private_ok in litellm.yaml,
+# which means local models only.
+# Personal context never lands in the public repo, and the private tier never
+# reaches a cloud model.
+# Keys not listed here get no persona, which keeps scripts and benchmarks on
+# the raw models.
 llm_prompts_dir: "{{ playbook_dir }}/../../prompts"
 llm_persona_timezone: "America/New_York"
 llm_persona_surfaces:
@@ -58,7 +62,8 @@ llm_persona_surfaces:
   # OpenCode's key, created by hand. Must match its alias in LiteLLM.
   opencode:
     system: [core, coding]
-    personal: [persona_konnor]
+    shareable: [persona_konnor_shareable]
+    private: [persona_konnor_private]
   # Home Assistant's Assist agent. Anyone in the household may be speaking,
   # so no personal context.
   home-assistant:

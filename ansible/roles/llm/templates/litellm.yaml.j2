@@ -12,6 +12,9 @@ model_list:
         chat_template_kwargs:
           enable_thinking: false
 {% endif %}
+    model_info:
+      # Local deployment: may receive the private persona tier (files/persona.py)
+      private_ok: true
 {% endfor %}
 {% for name, e in llm_models.embeddings | dictsort %}
   - model_name: "{{ name }}"
