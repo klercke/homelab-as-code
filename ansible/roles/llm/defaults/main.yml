@@ -54,6 +54,7 @@ llm_embed_memory_limit: "1g"
 # reaches a cloud model.
 # Keys not listed here get no persona, which keeps scripts and benchmarks on
 # the raw models.
+# Every prompt gets the current date; `clock: true` adds the time.
 llm_prompts_dir: "{{ playbook_dir }}/../../prompts"
 llm_persona_timezone: "America/New_York"
 llm_persona_surfaces:
@@ -66,8 +67,10 @@ llm_persona_surfaces:
     private: [persona_konnor_private]
   # Home Assistant's Assist agent. Anyone in the household may be speaking,
   # so no personal context.
+  # Voice needs the time of day, so it gets the clock and gives up caching.
   home-assistant:
     system: [core, user-voice, voice]
+    clock: true
 
 
 # LiteLLM keys the role registers and keeps in step. Each names the SOPS

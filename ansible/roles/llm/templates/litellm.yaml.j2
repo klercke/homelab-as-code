@@ -32,6 +32,17 @@ model_list:
     litellm_params:
       model: "{{ c.model }}"
       api_key: "os.environ/{{ c.api_key_env }}"
+{% if 'claude' in c.model %}
+      # Anthropic only caches where a request marks it to.
+      # Mark the system prompt and the latest message, so each turn reads the
+      # conversation so far from cache.
+      # llama.cpp and OpenAI-style providers cache prefixes on their own.
+      cache_control_injection_points:
+        - location: "message"
+          role: "system"
+        - location: "message"
+          index: -1
+{% endif %}
 {% endfor %}
 
 litellm_settings:

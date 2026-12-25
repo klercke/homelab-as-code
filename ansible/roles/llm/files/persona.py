@@ -98,9 +98,14 @@ class Persona(CustomLogger):
             parts.append(surface["private"])
         text = "\n\n".join(p for p in parts if p)
         text = text.replace("{{USER_NAME}}", name or "the user")
+        # Only the date by default, so the prompt stays the same all day and
+        # prompt caches, both cloud and local, can reuse it.
+        # Surfaces with clock set also get the time, at the cost of the cache.
         now = datetime.now(TZ)
-        hour = now.hour % 12 or 12
-        text += f"\n\nCurrent date and time: {now:%A, %B} {now.day}, {now:%Y}, {hour}:{now:%M %p %Z}"
+        text += f"\n\nCurrent date: {now:%A, %B} {now.day}, {now:%Y}"
+        if surface.get("clock"):
+            hour = now.hour % 12 or 12
+            text += f"\nCurrent time: {hour}:{now:%M %p %Z}"
 
         log.info(
             "persona applied surface=%s model=%s private=%s",
