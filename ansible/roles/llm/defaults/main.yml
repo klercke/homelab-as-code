@@ -1,6 +1,6 @@
 ---
-# Pin both to a release tag before the first deploy. Quadlets never pull a
-# newer image on their own, so a tag change here is the only upgrade path.
+# Pin both to a release tag before the first deploy.
+# Quadlets never pull a newer image on their own, so a tag change here is the only upgrade path.
 llm_litellm_image: "ghcr.io/berriai/litellm:v1.83.14-stable"
 llm_openwebui_image: "ghcr.io/open-webui/open-webui:v0.12.5"
 
@@ -12,21 +12,22 @@ llm_openwebui_data_dir: /var/lib/open-webui
 
 llm_public_domain: "int.ptxe.dev"
 
-# Only the reverse proxy reaches the services directly. Clients go through
-# llm.int.ptxe.dev and chat.int.ptxe.dev.
+# Only the reverse proxy reaches the services directly.
+# Clients go through llm.int.ptxe.dev and chat.int.ptxe.dev.
 llm_allowed_hosts:
   - 10.0.20.19 # caddy01
 
 llm_postgres_host: "{{ hlac.hosts.postgres01.ipv4 }}"
 
-# SearXNG backs Open WebUI's web search. It listens only to OpenWebUI
+# SearXNG backs Open WebUI's web search and listens only to it
 llm_searxng_image: "docker.io/searxng/searxng:2026.10.29-cff884f98"
 llm_searxng_port: 8888
 
-# Open WebUI's own LiteLLM key. The value comes from SOPS
-# (litellm_openwebui_key); the role registers it with LiteLLM so a rebuilt
-# database gets the same key back. It can use every model; the budget is in
-# USD per budget duration and only ever counts cloud models.
+# Open WebUI's own LiteLLM key.
+# The value comes from SOPS (litellm_openwebui_key).
+# The role registers it, so a rebuilt database gets the same key.
+# It can use every model.
+# The budget is in USD per budget duration and only counts cloud models.
 llm_openwebui_key_alias: "open-webui"
 llm_openwebui_budget: 20
 llm_openwebui_budget_duration: "30d"
@@ -34,9 +35,9 @@ llm_openwebui_budget_duration: "30d"
 # New chats start on this model, so a cloud model is only used when picked
 llm_openwebui_default_model: "gemma-moe"
 
-# Embedding server (registries/models.yaml embeddings:). CPU-only llama.cpp
-# on loopback; LiteLLM routes to it like any other model. Pin the tag (the
-# server-bNNNN builds) before relying on it.
+# Embedding server (registries/models.yaml embeddings:).
+# CPU-only llama.cpp on loopback, routed through LiteLLM like any other model.
+# Pin the tag (the server-bNNNN builds) before relying on it.
 llm_embed_image: "ghcr.io/ggml-org/llama.cpp:server-b11977"
 llm_embed_port: 8901
 llm_embed_threads: 2
@@ -44,12 +45,15 @@ llm_embed_cache_dir: /var/lib/llm-embed
 # Hard cap so a runaway batch can't push LiteLLM or Open WebUI out of memory
 llm_embed_memory_limit: "1g"
 
-# Huginn's persona, injected by LiteLLM (files/persona.py). Each key alias
-# maps to prompt files from prompts/ in hlac (`system`, sent to every model)
-# and to SOPS secrets in platform.sops.yaml (`personal`, sent to local models
-# only), concatenated in order. Personal context never lands in the public
-# repo or reaches a cloud model. Keys not listed here get no persona, which
-# keeps scripts and benchmarks on the raw models.
+# Huginn's persona, injected by LiteLLM (files/persona.py).
+# Each key alias maps to prompt files from prompts/ in hlac (`system`, sent to every model).
+# It also maps to SOPS secrets in platform.sops.yaml, concatenated in order.
+# `shareable` secrets go to every model, cloud included.
+# `private` secrets go only to deployments marked private_ok in litellm.yaml, which means local models only.
+# Personal context never lands in the public repo.
+# The private tier never reaches a cloud model.
+# Keys not listed here get no persona, which keeps scripts and benchmarks on the raw models.
+# Every prompt gets the current date; `clock: true` adds the time.
 llm_prompts_dir: "{{ playbook_dir }}/../../prompts"
 llm_persona_timezone: "America/New_York"
 llm_persona_surfaces:
@@ -58,25 +62,28 @@ llm_persona_surfaces:
   # OpenCode's key, created by hand. Must match its alias in LiteLLM.
   opencode:
     system: [core, coding]
-    personal: [persona_konnor]
-  # Home Assistant's Assist agent. Anyone in the household may be speaking,
-  # so no personal context.
+    shareable: [persona_konnor_shareable]
+    private: [persona_konnor_private]
+  # Home Assistant's Assist agent.
+  # Anyone in the household may be speaking, so no personal context.
+  # Voice needs the time of day, so it gets the clock and gives up caching.
   home-assistant:
     system: [core, user-voice, voice]
+    clock: true
 
 
-# LiteLLM keys the role registers and keeps in step. Each names the SOPS
-# variable holding its value (`secret`) and its alias, which also picks its
-# persona surface below. Any other field (max_budget, budget_duration, models)
-# is passed to LiteLLM as-is; leave one out to leave it unmanaged.
+# LiteLLM keys the role registers and keeps in step.
+# Each names the SOPS variable holding its value (`secret`) and its alias, which also picks its persona surface above.
+# Any other field (max_budget, budget_duration, models) is passed to LiteLLM as-is.
+# Leave a field out to leave it unmanaged.
 llm_keys:
   - alias: "{{ llm_openwebui_key_alias }}"
     secret: "litellm_openwebui_key"
     max_budget: "{{ llm_openwebui_budget }}"
     budget_duration: "{{ llm_openwebui_budget_duration }}"
-  # Home Assistant's Assist agent. Local models only: HA sends the state of
-  # every exposed entity with each request, so home data never reaches a
-  # cloud model. Local models cost nothing, so it needs no budget.
+  # Home Assistant's Assist agent, local models only.
+  # HA sends the state of every exposed entity with each request, so home data must never reach a cloud model.
+  # Local models cost nothing, so it needs no budget.
   - alias: "home-assistant"
     secret: "litellm_homeassistant_key"
     models: "{{ llm_models.models.keys() | list | sort }}"

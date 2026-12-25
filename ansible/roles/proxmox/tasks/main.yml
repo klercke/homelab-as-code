@@ -1,8 +1,8 @@
 ---
-# Every Proxmox web UI pops up "No valid subscription" at login. The check
-# lives in proxmox-widget-toolkit, shared by PVE, PBS and PDM, so making it
-# call straight through removes the dialog everywhere. A toolkit upgrade
-# restores the dialog until this role runs again.
+# Every Proxmox web UI pops up "No valid subscription" at login.
+# The check lives in proxmox-widget-toolkit, shared by PVE, PBS and PDM.
+# Making it call through removes the dialog everywhere.
+# A toolkit upgrade restores the dialog until this role runs again.
 - name: Read services
   tags: [config]
   ansible.builtin.service_facts:
@@ -34,9 +34,8 @@
     replace: "checked_command: function (orig_cmd) { orig_cmd(); return;"
   notify: Restart Proxmox web proxies
 
-# replace reports ok both when the file is already patched (by this role or
-# an older hand edit) and when the code it looks for has moved, so confirm
-# the patch is really there.
+# replace reports ok both when the file is already patched and when the code it looks for has moved.
+# So confirm the patch is really there.
 - name: Check the subscription dialog is skipped
   tags: [config]
   ansible.builtin.command:

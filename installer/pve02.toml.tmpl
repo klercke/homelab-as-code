@@ -10,8 +10,8 @@ root-ssh-keys = [
 ]
 reboot-on-error = false
 
-# Management VLAN, untagged on sw01 ether7 (pvid 160). enp5s0f0 is
-# patch01-07; enp5s0f1 (ether8) stays unused for now.
+# Management VLAN, untagged on sw01 ether7 (pvid 160).
+# enp5s0f0 is patch01-07. enp5s0f1 (ether8) is unused for now.
 [network]
 source = "from-answer"
 cidr = "10.0.60.21/24"
@@ -19,9 +19,9 @@ dns = "10.0.20.16"
 gateway = "10.0.60.1"
 filter.ID_NET_NAME_MAC = "*002590f175ee"
 
-# rpool takes the first 128 GB of each MX500. The rest is left unpartitioned
-# for vmpool, the guest pool, so pve02 matches pve01's vmdata storage. When
-# dedicated drives arrive, vmpool moves onto them with zpool replace.
+# rpool takes the first 128 GB of each MX500.
+# The rest is left unpartitioned for vmpool, the guest pool, so pve02 matches pve01's vmdata storage.
+# When dedicated drives arrive, vmpool moves onto them with zpool replace.
 [disk-setup]
 filesystem = "zfs"
 zfs.raid = "raid1"

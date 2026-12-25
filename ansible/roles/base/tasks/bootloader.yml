@@ -1,8 +1,6 @@
-# Every boot entry must carry root=, and so must the sources new kernels copy
-# their arguments from. The genericcloud image's entries were written under a
-# different machine-id and grubenv has no kernelopts, so kernel updates were
-# producing entries with no root= and guests dropped to the dracut shell on
-# their next reboot.
+# Every boot entry must carry root=, and so must the sources new kernels copy their arguments from.
+# The genericcloud image has entries under a different machine-id and no grubenv kernelopts.
+# Without this, kernel updates produced entries with no root= and guests dropped to the dracut shell.
 
 - name: Find the root filesystem UUID
   ansible.builtin.command:
@@ -10,8 +8,8 @@
   register: _root_uuid
   changed_when: false
 
-# grubby --info lifts root= out of args onto its own root="..." line, so an
-# entry is missing it when there are more index= lines than root= lines.
+# grubby --info lifts root= out of args onto its own root="..." line.
+# An entry is missing it when there are more index= lines than root= lines.
 - name: Count boot entries without root=
   ansible.builtin.shell:
     cmd: >-

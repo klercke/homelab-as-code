@@ -16,8 +16,7 @@ web_webssh_key: "web01_webssh_deploy.pub"
 
 web_keys_dir: "{{ playbook_dir }}/../../keys"
 
-# Admin logins (ansible plus the base role's login users) are only allowed from
-# home and NetBird.
+# Admin logins (ansible plus the base role's login users) are only allowed from home and NetBird.
 # Home's IPv4 is dynamic, so it's looked up from the DDNS record at run time.
 web_admin_users: "{{ ['ansible'] + (protonet_login_users | map(attribute='name') | list) }}"
 web_home_v4_name: "edge.ptxe.dev"

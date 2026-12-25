@@ -1,11 +1,12 @@
 ---
 # ProtoNet managed host registry.
 #
-# This is the source for the substrate OpenTofu module, Ansible host vars, and NetBox device records.
-# Address, VMID, MAC, and tags are all derived rather than stored.
+# Source for the substrate OpenTofu module, Ansible host vars, and NetBox device records.
+# Address, VMID, MAC, and tags are derived, not stored.
 #
-# memory is the maximum the guest sees. memory_min is the balloon floor Proxmox
-# may reclaim down to when the host runs short; omit it to disable reclaim.
+# memory is the maximum the guest sees.
+# memory_min is the balloon floor Proxmox may reclaim down to when the host runs short.
+# Omit memory_min to disable reclaim.
 #
 # crit levels:
 #   1  critical infrastructure
@@ -13,7 +14,7 @@
 #   3  end-user (family/friend) impact
 #   4  no impact
 #
-# All string values are quoted deliberately: see README.md.
+# All string values are quoted: see README.md.
 
 hosts:
   postgres01:
@@ -170,7 +171,7 @@ hosts:
     layer: "l1"  # Really l2 (a workload); moves when a workloads module exists
     role: "llm"
     crit: 4
-    node: "pve01"
+    node: "pve02"
     cores: 2
     memory: 5120
     memory_min: 4096
@@ -184,7 +185,7 @@ hosts:
     layer: "l1"  # Really l2 (a workload); moves when a workloads module exists
     role: "immich"
     crit: 3
-    node: "pve01"
+    node: "pve02"
     cores: 4
     memory: 4096
     memory_min: 3072
@@ -299,4 +300,19 @@ hosts:
     memory: 2048
     disk: 16
     description: "Edge proxy for public-facing HTTP(S) services."
+    ipv6: true
+
+  inference01:
+    vlan: "home-servers"
+    host_octet: 30
+    layer: "l1"  # Really l2 (a workload); moves when a workloads module exists
+    role: "inference"
+    crit: 4
+    node: "pve01"
+    cores: 4
+    memory: 6144
+    disk: 32
+    data_disk: 64
+    gpu: "rx7600"
+    description: ""
     ipv6: true

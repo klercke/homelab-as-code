@@ -1,10 +1,9 @@
 # IPv6 by SLAAC with a fixed interface identifier (token).
 #
-# The router advertisement supplies the /64, the token supplies the host part,
-# so the address is predictable (hlac.json ipv6) but follows a prefix change
-# without touching the VM. Temporary (privacy) addresses are disabled so the
-# token address is the one used as a source. DNS from the RA is ignored so
-# resolvers stay under hlac control.
+# The router advertisement supplies the /64 and the token supplies the host part.
+# So the address is predictable (hlac.json ipv6) but follows a prefix change without touching the VM.
+# Privacy addresses are disabled so the token address is the one used as a source.
+# DNS from the RA is ignored so resolvers stay under hlac control.
 
 - name: Find the NetworkManager connection on the default interface
   ansible.builtin.command:
@@ -30,9 +29,8 @@
   register: _ipv6_modify
   changed_when: "'CHANGED' in _ipv6_modify.stdout"
 
-# reapply changes the live device without taking the connection down, so the
-# SSH session Ansible is using over IPv4 survives. Not a handler because the
-# address check below has to run after it.
+# reapply keeps the connection up, so the IPv4 SSH session Ansible is using survives.
+# Not a handler because the address check below has to run after it.
 - name: Apply IPv6 settings to the running interface # noqa: no-handler
   ansible.builtin.command:
     cmd: nmcli device reapply {{ ansible_default_ipv4.interface }}

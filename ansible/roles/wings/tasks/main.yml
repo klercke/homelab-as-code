@@ -1,10 +1,17 @@
 ---
-- name: Verify data devices exist
+- name: Look for the data and backup devices
+  tags: [install]
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ wings_data_device }}"
+    - "{{ wings_backup_device }}"
+  register: _wings_devs
+
+- name: Verify data and backup devices exist
   tags: [install]
   ansible.builtin.assert:
-    that:
-      - wings_data_device in ansible_devices | map('regex_replace', '^', '/dev/') | list
-      - wings_backup_device in ansible_devices | map('regex_replace', '^', '/dev/') | list
+    that: _wings_devs.results | map(attribute='stat.exists') | min
     fail_msg: "Data or backup disk missing. Check scsi1 and scsi2 in Terraform."
 
 - name: Create filesystems
@@ -161,7 +168,7 @@
     state: enabled
   loop: "{{ wings_api_allowed_hosts }}"
 
-# Game ports need no rules here, Docker publishes them with its own forwarding rules.
+# Game ports need no rules here since Docker publishes them with its own forwarding rules.
 - name: Allow SFTP
   tags: [firewall]
   ansible.posix.firewalld:

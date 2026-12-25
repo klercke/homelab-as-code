@@ -23,17 +23,19 @@ resource "proxmox_virtual_environment_vm" "substrate" {
 
   cpu {
     cores = each.value.cores
-    type  = "x86-64-v2-AES" # Maximum supported version on Jotunheim
+    # Let GPU hosts use the full host CPU, since they can't migrate anyway.
+    # Otherwise, use the maximum supported version across all hosts.
+    type = try(each.value.gpu, null) != null ? "host" : "x86-64-v2-AES"
   }
 
   memory {
     dedicated = each.value.memory
     # Balloon floor. Equal to dedicated keeps the balloon device but never reclaims.
-    floating = try(each.value.memory_min, each.value.memory)
+    # GPU hosts can't have memory ballooning.
+    floating = try(each.value.gpu, null) != null ? 0 : try(each.value.memory_min, each.value.memory)
   }
 
-  # Prevent memory ballooning changes from rebooting VMs so that the reboots
-  # can be manually ordered.
+  # Prevent memory ballooning changes from rebooting VMs so that the reboots can be manually ordered.
   reboot_after_update = false
 
   disk {
@@ -69,6 +71,16 @@ resource "proxmox_virtual_environment_vm" "substrate" {
     }
   }
 
+  # A passed-through GPU, by its resource mapping in pci.tf.
+  dynamic "hostpci" {
+    for_each = try(each.value.gpu, null) != null ? [each.value.gpu] : []
+    content {
+      device  = "hostpci0"
+      mapping = proxmox_hardware_mapping_pci.this[hostpci.value].name
+      pcie    = true
+    }
+  }
+
   network_device {
     bridge      = "vmbr0"
     vlan_id     = module.registry.vlan_id[each.value.vlan]
@@ -101,9 +113,9 @@ resource "proxmox_virtual_environment_vm" "substrate" {
   }
 
   lifecycle {
-    # Power state is managed by hand (stopping guests is how RAM gets freed),
-    # so an apply never boots a VM that was shut down on purpose.
-    ignore_changes = [node_name, started]
+    # Power state is managed by hand, since stopping guests is how RAM gets freed.
+    # An apply never boots a VM that was shut down on purpose.
+    ignore_changes = [node_name, started, initialization[0].datastore_id]
 
     precondition {
       condition = (

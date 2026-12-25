@@ -1,27 +1,20 @@
 ---
 # ProtoNet service registry.
 #
-# Three sections, different purposes:
+# Three sections, each with its own purpose:
 #
-#   host_services   what every host in hosts.yaml listens on, because the base
-#                   role installs it everywhere (SSH, node_exporter).
+#   host_services: what every host listens on because the base role installs it (SSH, node_exporter).
+#   role_services: what a role listens on, projected into NetBox for every host or device with that role.
+#     Covers everything, including things no proxy touches (Postgres, DNS, DHCP).
+#   public_services: user-facing names behind caddy01, each served as <name>.int.ptxe.dev.
+#     Instance-specific: it names a backend host, not a role.
 #
-#   role_services   what a role listens on. Projected into NetBox as a service
-#                   on every host or device with that role. Covers everything,
-#                   including things no proxy touches (Postgres, DNS, DHCP).
+# A service can be in both, like NetBox on port 80 that is also netbox.int.ptxe.dev.
 #
-#   public_services user-facing names behind caddy01. Each becomes
-#                   <name>.int.ptxe.dev with a publicly trusted certificate.
-#                   Instance-specific: it names a backend host, not a role.
+# Automation never goes through the proxy.
+# Terraform talks to NetBox, Kea, and PowerDNS directly, so a proxy outage can't block the pipeline that fixes it.
 #
-# A service appears in both when it is genuinely both: NetBox listens on 80
-# (role_services) and is reachable as netbox.int.ptxe.dev (public_services).
-#
-# Automation never goes through the proxy. Terraform talks to NetBox, Kea, and
-# PowerDNS on their own ports directly, so a proxy outage cannot block the
-# pipeline that would be used to repair it.
-#
-# All string values are quoted deliberately: see README.md.
+# All string values are quoted: see README.md.
 
 host_services:
   - name: "SSH"
@@ -119,6 +112,12 @@ role_services:
       protocol: "tcp"
       ports: [8080]
       description: "Chat UI. Talks only to LiteLLM."
+
+  inference:
+    - name: "llama-swap"
+      protocol: "tcp"
+      ports: [8467]
+      description: ""
 
   immich:
     - name: "Immich"

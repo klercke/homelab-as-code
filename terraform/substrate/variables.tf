@@ -11,7 +11,7 @@ variable "rocky9_image_sha256" {
 variable "datastore_id" {
   description = "The name of the datastore VM disks should be deployed in."
   type        = string
-  default     = "local-zfs"
+  default     = "vmdata"
 }
 
 variable "bootstrap_resolver" {

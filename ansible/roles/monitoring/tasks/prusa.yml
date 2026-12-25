@@ -9,7 +9,7 @@
     shell: /sbin/nologin
     create_home: false
 
-# Upstream ships a bare binary rather than a tarball.
+# Upstream ships a bare binary, not a tarball.
 # The checksum keeps this idempotent and forces a download on a version bump.
 - name: Download prusa_exporter
   tags: [install]

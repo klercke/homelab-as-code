@@ -1,0 +1,27 @@
+# Managed by Ansible. Local changes will be overwritten.
+[Unit]
+Description=llama-swap LLM worker for {{ inference_gateway }}
+Wants=network-online.target
+After=network-online.target
+# Never start against an empty mount point.
+RequiresMountsFor={{ inference_cache_dir }}
+
+[Container]
+Image={{ inference_image }}
+ContainerName=llama-swap
+Network=host
+AddDevice=/dev/dri
+GroupAdd={{ ansible_facts.getent_group.render[1] }}
+Environment=LLAMA_CACHE=/models
+Volume={{ inference_config_dir }}/config.yaml:/app/config.yaml:ro,Z
+Volume={{ inference_cache_dir }}:/models:Z
+# The image's entrypoint already reads /app/config.yaml.
+# This only adds the listen address.
+Exec=-listen {{ inference_listen }}:{{ inference_port }}
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

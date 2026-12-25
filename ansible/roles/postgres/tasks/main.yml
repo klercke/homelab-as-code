@@ -1,7 +1,13 @@
+- name: Look for the data device
+  tags: [install]
+  ansible.builtin.stat:
+    path: "{{ postgres_data_device }}"
+  register: _postgres_data_dev
+
 - name: Verify data device exists
   tags: [install]
   ansible.builtin.assert:
-    that: postgres_data_device in ansible_devices | map('regex_replace', '^', '/dev/') | list
+    that: _postgres_data_dev.stat.exists
     fail_msg: "{{ postgres_data_device }} not present. Check the scsi1 disk in Terraform."
 
 - name: Create filesystem on data device

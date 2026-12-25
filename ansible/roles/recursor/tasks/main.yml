@@ -11,7 +11,7 @@
     name: pdns-recursor
     state: present
 
-# Ensures no legacy configurations are used. This is deprecated as of 5.2
+# The legacy config format is deprecated as of 5.2, so make sure it isn't used
 - name: Remove legacy recursor.conf
   tags: [config]
   ansible.builtin.file:

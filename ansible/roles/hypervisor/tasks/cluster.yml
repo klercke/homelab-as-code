@@ -1,6 +1,6 @@
 ---
-# Cluster membership through each node's own pvecm and pvesh, as root over
-# SSH like the rest of the role. Nothing runs on the controller.
+# Cluster membership through each node's own pvecm and pvesh, as root over SSH.
+# Nothing runs on the controller.
 - name: Read cluster state
   tags: [cluster]
   ansible.builtin.command:
@@ -46,8 +46,8 @@
   changed_when: false
   when: groups['device_role_hypervisor'] | length > 1
 
-# The same call the web UI's join dialog makes. It authenticates to the
-# primary as root@pam, which API tokens cannot do.
+# The same call the web UI's join dialog makes.
+# It authenticates to the primary as root@pam, which API tokens cannot do.
 - name: Join the cluster
   tags: [cluster]
   vars:

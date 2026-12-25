@@ -97,6 +97,11 @@
             "maximum": 16384,
             "description": "Optional disk in GiB for local service backups. Excluded from PBS jobs."
           },
+          "gpu": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,30}$",
+            "description": "Key into the node's pci_devices in devices.yaml. Passes that device through, pins the VM to its node, and disables ballooning."
+          },
           "description": {
             "type": "string",
             "maxLength": 200

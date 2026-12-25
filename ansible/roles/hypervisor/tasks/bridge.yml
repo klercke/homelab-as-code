@@ -1,7 +1,6 @@
 ---
 # Guests are tagged per VLAN on one VLAN-aware bridge.
-# Without this, PVE builds a separate vmbr0vNNN bridge (and NIC subinterface)
-# for every tag in use.
+# Without this, PVE builds a separate vmbr0vNNN bridge (and NIC subinterface) for every tag in use.
 - name: Make the guest bridge VLAN-aware
   tags: [config]
   community.general.interfaces_file:

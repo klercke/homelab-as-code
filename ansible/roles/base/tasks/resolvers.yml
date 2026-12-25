@@ -1,17 +1,14 @@
-# Point the host at the ProtoNet recursors instead of the cloud-init bootstrap
-# resolver, with the shared search list.
+# Point the host at the ProtoNet recursors instead of the cloud-init bootstrap resolver, with the shared search list.
 #
-# glibc reads at most three nameservers, so this is the first two recursors
-# (sorted, so recursor01 leads, plus the bootstrap resolver as a last resort.
-# With timeout:1 a dead recursor costs a second, and a fresh build where no
-# recursor exists yet still resolves through the fallback. While both recursors
-# are down, internal names fail to resolve.
+# glibc reads at most three nameservers.
+# So this is the first two recursors (sorted, so recursor01 leads) plus the bootstrap resolver as a last resort.
+# With timeout:1 a dead recursor costs a second.
+# A fresh build with no recursor yet still resolves through the fallback.
+# While both recursors are down, internal names fail to resolve.
 
-# cloud-init writes /etc/resolv.conf itself and sets dns=none in
-# 99-cloud-init.conf so NetworkManager leaves it alone. A later conf.d file
-# hands resolv.conf back to NetworkManager, which then writes it from the
-# connection settings below. cloud-init only renders network config on first
-# boot, so this survives reboots.
+# cloud-init writes /etc/resolv.conf itself and sets dns=none in 99-cloud-init.conf.
+# A later conf.d file hands resolv.conf back to NetworkManager, which writes it from the connection settings below.
+# cloud-init only renders network config on first boot, so this survives reboots.
 - name: Let NetworkManager manage resolv.conf
   ansible.builtin.copy:
     dest: /etc/NetworkManager/conf.d/99-zz-protonet-dns.conf
@@ -59,8 +56,7 @@
     src: /etc/resolv.conf
   register: _dns_resolvconf_before
 
-# Runs whenever resolv.conf is not NetworkManager's yet, not only when the
-# conf.d file changes, so a run that failed after writing the file recovers.
+# Also runs whenever resolv.conf is not NetworkManager's yet, so a run that failed after writing the file recovers.
 # nmcli general reload takes one flag per call.
 - name: Reload NetworkManager config and rewrite resolv.conf
   ansible.builtin.command:
@@ -76,8 +72,7 @@
     src: /etc/resolv.conf
   register: _dns_resolvconf
 
-# Fails loudly if NetworkManager is not the one writing resolv.conf, instead of
-# reporting success while the host still uses the bootstrap resolver.
+# Fails if NetworkManager is not the one writing resolv.conf, instead of silently using the bootstrap resolver.
 - name: Check resolv.conf uses the recursors and search list
   ansible.builtin.assert:
     that:

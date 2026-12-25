@@ -1,13 +1,13 @@
 ---
 # ProtoNet cloud host registry.
 #
-# Hosts that live with a cloud provider instead of on Proxmox.
-# Substrate will build them alongside the VMs.
-# Addresses come from the provider, not from a VLAN, so they are not stored or derived here.
+# Hosts that run with a cloud provider instead of on Proxmox.
+# Substrate builds them alongside the VMs.
+# Addresses come from the provider, not a VLAN, so they are not stored or derived here.
 #
 # Crit levels are the same as hosts.yaml.
 #
-# All string values are quoted deliberately: see README.md.
+# All string values are quoted: see README.md.
 
 cloud_hosts:
   web01:

@@ -1,6 +1,5 @@
 ---
-# Needs pbs_encryption_key and pbs01_<host>_token, which the playbook loads
-# from secrets/infra.sops.yaml.
+# Needs pbs_encryption_key and pbs01_<host>_token, which the playbook loads from secrets/infra.sops.yaml.
 - name: Read storages
   tags: [config]
   ansible.builtin.command:
@@ -19,9 +18,8 @@
   failed_when: false
   no_log: true
 
-# server and datastore are fixed once a PBS storage exists, so pointing a
-# storage somewhere else means removing and re-adding it. Removing only
-# drops the config entry; the backups stay on the server.
+# server and datastore are fixed once a PBS storage exists, so pointing it elsewhere means removing and re-adding it.
+# Removing only drops the config entry. The backups stay on the server.
 - name: Remove PBS storages that point elsewhere
   tags: [config]
   vars:
@@ -37,8 +35,7 @@
   register: _hv_pbs_removed
   changed_when: true
 
-# pvesm reads --encryption-key from a file, so the key sits on disk, root
-# only, for as long as the storages are being written.
+# pvesm reads --encryption-key from a file, so the key sits on disk (root only) while the storages are written.
 - name: Add or update PBS storages
   tags: [config]
   block:
@@ -98,8 +95,7 @@
       changed_when: true
       no_log: true
 
-    # Only pvesm's error text is shown, with the secrets masked: a failed
-    # result shown whole would print its argv, token and all.
+    # Only pvesm's error text is shown, with secrets masked, since a failed result would print the token.
     - name: Show pvesm errors
       vars:
         _errs: "{{ _hv_pbs_set.results | selectattr('rc', 'defined') | rejectattr('rc', 'eq', 0) | list }}"

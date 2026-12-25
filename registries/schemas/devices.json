@@ -177,6 +177,22 @@
             "description": "Parent device, for children installed in a bay."
           },
           "bay": { "type": "integer", "minimum": 1, "maximum": 64 },
+          "pci_devices": {
+            "type": "object",
+            "description": "PCI devices on this hypervisor that guests can take, each becoming a Proxmox resource mapping.",
+            "propertyNames": { "$ref": "#/$defs/slug" },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "path", "iommu_group", "subsystem_id"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[0-9a-f]{4}:[0-9a-f]{4}$", "description": "vendor:device, from lspci -nn." },
+                "path": { "type": "string", "pattern": "^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\\.[0-7]$", "description": "PCI address of the function to pass through." },
+                "iommu_group": { "type": "integer", "minimum": 0 },
+                "subsystem_id": { "type": "string", "pattern": "^[0-9a-f]{4}:[0-9a-f]{4}$" }
+              }
+            }
+          },
           "description": { "type": "string", "maxLength": 200 }
         },
         "allOf": [

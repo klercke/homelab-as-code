@@ -87,8 +87,7 @@
   no_log: true
   notify: Restart protobot
 
-# Quadlets run localhost/protobot:<env>, which only the deploy script and this
-# task ever retag.
+# Quadlets run localhost/protobot:<env>, which only the deploy script and this task retag.
 # This seeds a fresh VM so the services can start before CI's first deploy.
 - name: Seed images
   tags: [install]
@@ -136,9 +135,7 @@
     group: "{{ protobot_user }}"
     mode: "0600"
 
-# Quadlet units are generated, so they can't be enabled.
-# WantedBy in the .container file handles boot.
-# This only starts them the first time.
+# Quadlet units can't be enabled, so this only starts them the first time.
 - name: Start services
   tags: [service]
   become: true

@@ -1,12 +1,11 @@
 ---
-# Proxmox hosts come from the device inventory that terraform/substrate
-# generates (inventories/protonet/devices.yml), not the Proxmox dynamic one.
+# Hosts come from the generated device inventory (inventories/protonet/devices.yml), not the Proxmox dynamic one.
 - name: Hypervisor configuration
   hosts: device_role_hypervisor
   vars:
     ansible_user: "{{ hypervisor_ssh_user | default('root') }}"
-    # Disks to build vmpool on, from lsblk -d -o NAME,SERIAL. Only hosts
-    # without their own guest disks need an entry.
+    # Disks to build vmpool on, from lsblk -d -o NAME,SERIAL.
+    # Only hosts without their own guest disks need an entry.
     hypervisor_vmpool_disk_serials:
       pve02:
         - "2212E61FD5A7"

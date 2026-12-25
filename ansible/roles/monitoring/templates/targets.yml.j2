@@ -1,7 +1,7 @@
-# Managed by Ansible. Generated from ansible/group_vars/all/hlac.json.
+# Managed by Ansible. Generated from ansible/inventories/protonet/group_vars/all/hlac.json.
 #
-# Every target carries role, layer, and crit labels, so dashboards group by
-# role and alert routing can key off criticality without a second source.
+# Every target carries role, layer, and crit labels.
+# Dashboards group by role and alert routing keys off criticality, with no second source.
 {% for hname, h in hlac.hosts | dictsort %}
 {% if not job.roles or h.role in job.roles %}
 - targets:

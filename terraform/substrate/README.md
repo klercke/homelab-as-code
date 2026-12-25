@@ -17,6 +17,7 @@ It holds only what the resources in this module need, so a leaked token cannot m
 | `Datastore.AllocateSpace`, `Datastore.AllocateTemplate`, `Datastore.Audit` | VM disks, the cloud-init drive, the downloaded Rocky image, and `import_from` |
 | `SDN.Use`, `SDN.Audit` | Attaching NICs to `vmbr0` |
 | `Sys.Audit`, `Sys.Modify`, `Sys.AccessNetwork` | Cluster backup jobs and `proxmox_download_file` (download-url) |
+| `Mapping.Audit`, `Mapping.Modify`, `Mapping.Use` | Attaching GPUs to VMs |
 
 `Sys.Modify` on `/` is the broadest privilege left, and backup jobs cannot be created without it.
 
@@ -55,7 +56,7 @@ A token with privilege separation on gets only what both it and its user hold, a
 
 | Name | Version |
 |------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | 4.9.0 |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | 4.11.0 |
 | <a name="provider_local"></a> [local](#provider\_local) | 2.9.1 |
 | <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.111.1 |
 
@@ -81,6 +82,7 @@ A token with privilege separation on gets only what both it and its user hold, a
 | [proxmox_backup_job.crit3](https://registry.terraform.io/providers/bpg/proxmox/0.111.1/docs/resources/backup_job) | resource |
 | [proxmox_backup_job.crit4](https://registry.terraform.io/providers/bpg/proxmox/0.111.1/docs/resources/backup_job) | resource |
 | [proxmox_download_file.rocky9](https://registry.terraform.io/providers/bpg/proxmox/0.111.1/docs/resources/download_file) | resource |
+| [proxmox_hardware_mapping_pci.this](https://registry.terraform.io/providers/bpg/proxmox/0.111.1/docs/resources/hardware_mapping_pci) | resource |
 | [proxmox_virtual_environment_pool.crit](https://registry.terraform.io/providers/bpg/proxmox/0.111.1/docs/resources/virtual_environment_pool) | resource |
 | [proxmox_virtual_environment_vm.substrate](https://registry.terraform.io/providers/bpg/proxmox/0.111.1/docs/resources/virtual_environment_vm) | resource |
 
@@ -90,7 +92,7 @@ A token with privilege separation on gets only what both it and its user hold, a
 |------|-------------|------|---------|:--------:|
 | <a name="input_ansible_inventory_name"></a> [ansible\_inventory\_name](#input\_ansible\_inventory\_name) | The name of the inventory that Ansible will use after this module applies. | `string` | `"protonet"` | no |
 | <a name="input_bootstrap_resolver"></a> [bootstrap\_resolver](#input\_bootstrap\_resolver) | The DNS resolver to use before the substrate is built. | `string` | `"9.9.9.9"` | no |
-| <a name="input_datastore_id"></a> [datastore\_id](#input\_datastore\_id) | The name of the datastore VM disks should be deployed in. | `string` | `"local-zfs"` | no |
+| <a name="input_datastore_id"></a> [datastore\_id](#input\_datastore\_id) | The name of the datastore VM disks should be deployed in. | `string` | `"vmdata"` | no |
 | <a name="input_pbs_storage"></a> [pbs\_storage](#input\_pbs\_storage) | The name of the PBS datastore to use for backups. | `string` | `"pbs-local"` | no |
 | <a name="input_rocky9_image_sha256"></a> [rocky9\_image\_sha256](#input\_rocky9\_image\_sha256) | The SHA256 sum of the Rocky9 image. | `string` | n/a | yes |
 | <a name="input_rocky9_image_url"></a> [rocky9\_image\_url](#input\_rocky9\_image\_url) | The URL for the Rocky9 image. | `string` | n/a | yes |

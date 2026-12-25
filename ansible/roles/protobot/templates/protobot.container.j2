@@ -15,8 +15,7 @@ Environment=PROTOBOT_ENV={{ item }}
 # Plain text for the journal and Loki.
 Environment=NO_COLOR=1
 # The image runs as 65534 (nobody).
-# Mapping that to the protobot user keeps files in the data volume owned by
-# protobot on the host.
+# Mapping that to the protobot user keeps data volume files owned by protobot on the host.
 UserNS=keep-id:uid=65534,gid=65534
 Volume={{ protobot_data_dir }}/{{ item }}:/app/data:Z
 

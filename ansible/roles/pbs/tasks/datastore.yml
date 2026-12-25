@@ -47,8 +47,8 @@
       register: _pbs_parts
       changed_when: false
 
-    # Never wipe automatically. A disk with partitions might hold something
-    # that matters; clear it by hand (wipefs -a) once that is ruled out.
+    # Never wipe automatically, since a disk with partitions might hold something that matters.
+    # Clear it by hand (wipefs -a) once that is ruled out.
     - name: Refuse disks that are not empty
       ansible.builtin.assert:
         that: >-

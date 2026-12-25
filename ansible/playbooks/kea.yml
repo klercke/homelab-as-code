@@ -7,9 +7,8 @@
         file: "{{ playbook_dir }}/../../secrets/platform.sops.yaml"
       no_log: true
 
-    # Clients get the recursors as option 6. Sorted so recursor01 is always
-    # listed first: clients try the first server and wait out a timeout before
-    # falling back.
+    # Clients get the recursors as option 6.
+    # Sorted so recursor01 is listed first, since clients wait out a timeout on the first server before falling back.
     - name: Build resolver list from inventory
       tags: [always]
       ansible.builtin.set_fact:

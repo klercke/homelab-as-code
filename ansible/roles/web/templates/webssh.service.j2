@@ -3,7 +3,7 @@
 Description=webssh, the klercke.com terminal over SSH
 After=network-online.target
 Wants=network-online.target
-# Until CI's first deploy there's no binary, stay inactive instead of failing.
+# Until CI's first deploy there's no binary, so stay inactive instead of failing
 ConditionPathExists={{ web_webssh_root }}/webssh
 
 [Service]
@@ -11,7 +11,8 @@ ExecStart={{ web_webssh_root }}/webssh
 Restart=on-failure
 RestartSec=5
 
-# Throwaway user; the only writable path is StateDirectory (its host key).
+# Throwaway user.
+# The only writable path is StateDirectory (its host key).
 DynamicUser=yes
 StateDirectory=webssh
 StateDirectoryMode=0700

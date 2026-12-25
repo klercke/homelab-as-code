@@ -6,6 +6,5 @@ netbird_interface: "wt0"
 netbird_wireguard_port: 51820
 
 # A routing peer only forwards.
-# It keeps the base role's resolvers and does not install routes that other
-# peers advertise.
+# It keeps the base role's resolvers and ignores routes that other peers advertise.
 netbird_up_args: "--disable-dns --disable-client-routes"

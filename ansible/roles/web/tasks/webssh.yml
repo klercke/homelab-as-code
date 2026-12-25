@@ -1,7 +1,7 @@
 ---
 # webssh: the website's terminal over SSH, on port 22.
-# CI rsyncs a static binary into web_webssh_root with its own key, and a path
-# unit restarts the service when it changes.
+# CI rsyncs a static binary into web_webssh_root with its own key.
+# A path unit restarts the service when it changes.
 # The service stays inactive until the first deploy.
 
 - name: Create webssh deploy directory
@@ -13,8 +13,7 @@
     mode: "0755"
 
 # Systemd can't execute files labelled var_t.
-# rsync's temp file inherits the directory's label, so the renamed binary is
-# bin_t too.
+# rsync's temp file inherits the directory's label, so the renamed binary is bin_t too.
 - name: Label the webssh directory for executables
   community.general.sefcontext:
     target: "{{ web_webssh_root }}(/.*)?"

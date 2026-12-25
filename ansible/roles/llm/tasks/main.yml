@@ -95,8 +95,7 @@
     dest: "{{ llm_config_dir }}/searxng.yml"
     owner: root
     group: root
-    # The container runs as an unprivileged user that must read it, so the
-    # secret lives in searxng.env instead
+    # The container runs unprivileged and must read this file, so the secret lives in searxng.env
     mode: "0644"
   notify: Restart searxng
 
@@ -111,9 +110,8 @@
   no_log: true
   notify: Restart searxng
 
-# Pull outside systemd: the Open WebUI image is several GB, and pulling it as
-# part of unit start blows through TimeoutStartSec on a slow host, after which
-# every retry discards the partial layers and starts over.
+# Pull outside systemd so a slow pull can't run past TimeoutStartSec.
+# The Open WebUI image is several GB, and every retry discards the partial layers.
 - name: Pull container images
   tags: [install]
   ansible.builtin.shell:
@@ -163,8 +161,7 @@
     state: enabled
   loop: "{{ llm_allowed_hosts | product([llm_litellm_port, llm_openwebui_port]) | list }}"
 
-# Quadlet units are generated, so they can't be enabled; WantedBy in the
-# .container file handles boot. This only starts them the first time.
+# Quadlet units can't be enabled, so this only starts them the first time.
 - name: Start services
   tags: [service]
   ansible.builtin.systemd_service:
@@ -177,9 +174,8 @@
     - searxng
     - llm-embed
 
-# LiteLLM keys for clients hlac manages (llm_keys). LiteLLM accepts a
-# caller-chosen key value, so each value lives in SOPS and this only makes sure
-# LiteLLM knows about it, with the settings from llm_keys.
+# LiteLLM keys for clients hlac manages (llm_keys).
+# LiteLLM accepts a caller-chosen key value, so each value lives in SOPS and these tasks register it.
 - name: Wait for LiteLLM
   tags: [keys]
   ansible.builtin.uri:

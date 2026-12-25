@@ -24,8 +24,7 @@ locals {
 
   host_services = try(local._services.host_services, [])
   role_services = local._services.role_services
-  # public_services keeps its historical name: the internal names behind
-  # Caddy (<name>.int.ptxe.dev).
+  # public_services keeps its historical name, but holds the internal names behind Caddy (<name>.int.ptxe.dev).
   # exposed_services are the ones edge-Caddy serves on the internet.
   _all_proxied = local._services.public_services
   public_services = {
@@ -51,9 +50,8 @@ locals {
 
   # == VLANs ==
 
-  # A VLAN will have its prefixes and VLAN tag derived from net_id and the site
-  # plan, unless prefix_v4 and vlan_id are specified, in which case IPv6 is
-  # disabled and no values are derived automatically.
+  # A VLAN gets its prefixes and VLAN tag derived from net_id and the site plan.
+  # If prefix_v4 and vlan_id are specified, IPv6 is disabled and nothing is derived.
 
   vlan_is_derived = {
     for k, v in local.vlans : k => try(v.prefix_v4, null) == null
@@ -75,8 +73,8 @@ locals {
     : v.prefix_v4
   ) }
 
-  # Subnet ID is net_id taken as a plain number, so net_id 20 is :14 within the
-  # site prefix. Override VLANs get no IPv6 and are absent from this map.
+  # Subnet ID is net_id taken as a plain number, so net_id 20 is :14 within the site prefix.
+  # Override VLANs get no IPv6 and are absent from this map.
   vlan_prefix_v6 = {
     for k, v in local.vlans : k => cidrsubnet(
       local.sites[v.site].prefix_v6,
@@ -123,8 +121,8 @@ locals {
   }
 
   # IPv6 is opt-in per host (ipv6: true) and only on VLANs with an IPv6 prefix.
-  # Hosts get their address by SLAAC with a fixed interface identifier (token)
-  # equal to host_octet, so the address is predictable without being static.
+  # Hosts get their address by SLAAC with a fixed interface identifier (token) equal to host_octet.
+  # The address is predictable without being static.
   _host_v6 = {
     for name, h in local.hosts : name => h
     if try(h.ipv6, false) && contains(keys(local.vlan_prefix_v6), h.vlan)
@@ -169,16 +167,16 @@ locals {
     )), 1, 4)))
   }
 
-  # Devices are not configured by hlac, so a device's IPv6 address is whatever
-  # it already uses: mgmt_iid_v6 is its interface ID (the low 64 bits), and the
-  # /64 comes from the VLAN, so a prefix change follows without editing devices.
+  # Devices are not configured by hlac, so a device's IPv6 address is whatever it already uses.
+  # mgmt_iid_v6 is its interface ID (the low 64 bits).
+  # The /64 comes from the VLAN, so a prefix change follows without editing devices.
   _device_v6 = {
     for k, vk in local.device_vlan : k => vk
     if try(local.devices[k].mgmt_iid_v6, null) != null && contains(keys(local.vlan_prefix_v6), vk)
   }
 
-  # The schema allows only "::" plus one to four groups, so expanding the
-  # interface ID is left-padding to four groups of four nibbles.
+  # The schema allows only "::" plus one to four groups.
+  # Expanding the interface ID is left-padding to four groups of four nibbles.
   _device_iid_groups = {
     for k, _ in local._device_v6 : k => split(":", trimprefix(local.devices[k].mgmt_iid_v6, "::"))
   }
@@ -201,9 +199,8 @@ locals {
     k => "${local.device_ipv6[k]}/${var.vlan_prefix_v6_bits}"
   }
 
-  # Fully expanded 32-nibble forms of IPv6 addresses and VLAN prefixes, needed
-  # for ip6.arpa names. Splits on "::", pads the missing groups with zeros, then
-  # zero-pads every group to four hex digits.
+  # Fully expanded 32-nibble forms of IPv6 addresses and VLAN prefixes, needed for ip6.arpa names.
+  # Splits on "::", pads the missing groups with zeros, then zero-pads every group to four hex digits.
   _v6_in = merge(
     { for k, a in local.host_ipv6 : "host/${k}" => a },
     { for k, p in local.vlan_prefix_v6 : "vlan/${k}" => split("/", p)[0] },
@@ -332,8 +329,7 @@ locals {
 
   # == Services ==
 
-  # A host's own services (hosts.yaml) come last, for things that differ per
-  # instance, like a wings node's port block.
+  # A host's own services (hosts.yaml) come last, for things that differ per instance like a wings node's port block.
   # If a range is given, it's broken into a list for Netbox.
   vm_services = merge(concat([
     for hk, h in local.hosts : {
@@ -364,8 +360,7 @@ locals {
     }
   ], [{}])...)
 
-  # Cloud hosts don't run sshd on 22, so the shared SSH entry is replaced by
-  # one on the host's own port.
+  # Cloud hosts don't run sshd on 22, so the shared SSH entry is replaced by one on the host's own port.
   # It's public because web deploys come from CI.
   cloud_services = merge(concat([
     for hk, h in local.cloud_hosts : {

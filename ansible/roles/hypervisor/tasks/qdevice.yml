@@ -1,8 +1,6 @@
 ---
-# pvecm qdevice setup copies certificates to the qnetd host as root over
-# SSH. The primary's root key is trusted on that host only for the setup and
-# removed afterwards: a hypervisor shouldn't hold standing root on the
-# backup server.
+# pvecm qdevice setup needs root SSH to the qnetd host.
+# The primary's key is only trusted there during setup.
 - name: Read quorum state
   tags: [cluster]
   ansible.builtin.command:

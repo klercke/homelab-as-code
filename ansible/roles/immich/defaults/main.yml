@@ -1,13 +1,11 @@
 ---
 # Bumping this version is how Immich gets upgraded.
-# Remember to review patch notes first, as each Immich version needs a matching
-# Postgres version.
+# Review the patch notes first, as each Immich version needs a matching Postgres version.
 immich_version: "v3.3.6"
 immich_server_image: "ghcr.io/immich-app/immich-server:{{ immich_version }}"
 immich_ml_image: "ghcr.io/immich-app/immich-machine-learning:{{ immich_version }}"
 
-# Immich's own Postgres image ships the VectorChord and pgvector versions that
-# it supports.
+# Immich's own Postgres image ships the VectorChord and pgvector versions it supports.
 immich_postgres_image: "ghcr.io/immich-app/postgres:16-vectorchord1.1.1-pgvector0.8.5"
 
 # Addons

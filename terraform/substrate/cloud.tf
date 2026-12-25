@@ -59,8 +59,8 @@ resource "linode_firewall" "cloud" {
   linodes = [linode_instance.cloud[each.key].id]
 }
 
-# Linode refuses rDNS unless the name already resolves to the address, so a new
-# host's rdns: goes in after its forward records (just cloudflare).
+# Linode refuses rDNS unless the name already resolves to the address.
+# A new host's rdns: goes in after its forward records (just cloudflare).
 locals {
   cloud_rdns = { for k, h in local.cloud_linode : k => h.rdns if try(h.rdns, null) != null }
 }

@@ -1,4 +1,4 @@
-{# Managed by Ansible. Generated from ansible/group_vars/all/hlac.json. #}
+{# Managed by Ansible. Generated from ansible/inventories/protonet/group_vars/all/hlac.json. #}
 {
 	email {{ caddy_acme_email }}
 
@@ -17,9 +17,8 @@
 
 {% if caddy_mode == 'edge' %}
 
-# One certificate per public hostname, each through DNS-01, so nothing here
-# depends on port 80 being reachable. Caddy redirects HTTP to HTTPS, streams
-# request bodies (large uploads and Wings transfers), and proxies websockets.
+# One certificate per public hostname through DNS-01, so nothing depends on port 80 being reachable.
+# Caddy redirects HTTP to HTTPS, streams request bodies (large uploads and Wings transfers), and proxies websockets.
 {% for name, svc in hlac.exposed_services | dictsort %}
 # {{ svc.description or name }} -> {{ svc.backend }}
 {{ svc.hostname }} {
@@ -42,8 +41,8 @@
 
 {% elif caddy_mode == 'site' %}
 
-# Static sites, deployed by rsync. Certificates through DNS-01, so they can be
-# issued before DNS points here.
+# Static sites, deployed by rsync.
+# Certificates use DNS-01, so they can be issued before DNS points here.
 {% for host, site in caddy_sites | dictsort %}
 {% if site.aliases | default([]) %}
 {{ site.aliases | join(', ') }} {
@@ -106,11 +105,9 @@
 
 {% else %}
 
-# One wildcard certificate for the whole namespace. DNS-01 writes exactly one
-# TXT record at _acme-challenge.{{ caddy_public_domain }} and removes it after
-# validation. No other name in ptxe.dev is ever touched.
-#
-# Adding a service below needs no new certificate issuance.
+# One wildcard certificate for the whole namespace.
+# DNS-01 writes one TXT record at _acme-challenge.{{ caddy_public_domain }} and removes it after validation.
+# Adding a service below needs no new certificate.
 *.{{ caddy_public_domain }} {
 	tls {
 		dns cloudflare {env.CF_API_TOKEN}
@@ -125,16 +122,14 @@
     }
 {% endfor %}
 
-	# Anything not declared in the registry gets a clear answer rather than
-	# falling through to whichever backend happens to be first.
+	# Anything not in the registry gets a 404 instead of falling through to the first backend.
 	handle {
 		respond "No such service" 404
 	}
 }
 {% endif %}
 
-# Metrics on their own port. The admin API also serves them, but let's keep it
-# locked down :)
+# Metrics on their own port so the admin API stays locked down :)
 :9180 {
 	metrics /metrics
 }

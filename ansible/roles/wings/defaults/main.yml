@@ -2,9 +2,9 @@
 wings_version: "v1.0.0-rc.3"
 wings_sha256: "36d62d41d6112e9cc855e0f75fd6cd07c3e541363c5ddb74df48c297a1af8bf4"
 
-wings_data_device: /dev/sdb
+wings_data_device: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
 wings_data_label: wings-data
-wings_backup_device: /dev/sdc
+wings_backup_device: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2
 wings_backup_label: wings-backup
 
 # Each node advertises its own SFTP port so fw01 can forward both from the WAN.

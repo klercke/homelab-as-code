@@ -85,10 +85,9 @@
   no_log: true
   notify: Restart kea-dhcp4
 
-# Validated before it replaces the live file, so a bad template never reaches
-# disk or triggers a restart. The secret file above must exist first because
-# the config references it. no_log hides kea-dhcp4's error output too; on a
-# validation failure, render and test by hand with kea-dhcp4 -t.
+# Validated before it replaces the live file, so a bad template never reaches disk or triggers a restart.
+# The secret file above must exist first because the config references it.
+# no_log hides kea-dhcp4's error output too, so on a validation failure render and test by hand with kea-dhcp4 -t.
 - name: Write kea-dhcp4.conf
   tags: [config]
   ansible.builtin.template:

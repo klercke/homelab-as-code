@@ -69,8 +69,8 @@
   loop_control:
     label: "{{ item.name }}"
 
-# jq renders to stdout and copy writes the file, so the dashboard (and the
-# Grafana restart) only changes when the rendered JSON actually differs.
+# jq renders to stdout and copy writes the file.
+# The dashboard and the Grafana restart only change when the rendered JSON differs.
 - name: Normalise dashboards for file provisioning
   tags: [config]
   ansible.builtin.command:

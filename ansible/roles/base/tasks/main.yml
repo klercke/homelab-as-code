@@ -1,6 +1,5 @@
-# Checks the registry's configured maximum, not ansible_memtotal_mb: the
-# balloon shrinks MemTotal toward memory_min, so a healthy host could fail a
-# check against the live value.
+# Checks the registry's configured maximum, not ansible_memtotal_mb.
+# The balloon shrinks MemTotal toward memory_min, so a healthy host could fail against the live value.
 - name: Check configured memory for non-cloud hosts
   ansible.builtin.assert:
     that:
@@ -147,8 +146,7 @@
     name: firewalld
     state: absent
 
-# Static imports so tags reach each task, e.g. just base --tags dns or
-# just base --skip-tags install
+# Static imports so tags reach each task, e.g. just base --tags dns or just base --skip-tags install
 - name: Configure resolvers
   ansible.builtin.import_tasks: resolvers.yml
   tags: [dns, config]
@@ -204,6 +202,6 @@
     group: root
     mode: "0644"
     content: |
-      # Managed by Ansible. A changed instance ID (any edit to the VM's
-      # cloud-init config) would otherwise regenerate host keys on boot.
+      # Managed by Ansible.
+      # A changed instance ID (any edit to the VM's cloud-init config) would otherwise regenerate host keys on boot.
       ssh_deletekeys: false

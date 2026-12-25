@@ -12,6 +12,9 @@ model_list:
         chat_template_kwargs:
           enable_thinking: false
 {% endif %}
+    model_info:
+      # Local deployment: may receive the private persona tier (files/persona.py)
+      private_ok: true
 {% endfor %}
 {% for name, e in llm_models.embeddings | dictsort %}
   - model_name: "{{ name }}"
@@ -29,27 +32,38 @@ model_list:
     litellm_params:
       model: "{{ c.model }}"
       api_key: "os.environ/{{ c.api_key_env }}"
+{% if 'claude' in c.model %}
+      # Anthropic only caches where a request marks it to.
+      # Mark the system prompt and the latest message so each turn reads the conversation from cache.
+      # llama.cpp and OpenAI-style providers cache prefixes on their own.
+      cache_control_injection_points:
+        - location: "message"
+          role: "system"
+        - location: "message"
+          index: -1
+{% endif %}
 {% endfor %}
 
 litellm_settings:
-  # Clients send params some backends reject; drop them instead of erroring
+  # Clients send params some backends reject, so drop them instead of erroring
   drop_params: true
-  # Huginn's persona for every client key; see files/persona.py
+  # Huginn's persona for every client key (files/persona.py)
   callbacks: persona.proxy_handler_instance
 
 # Tools for every key. Clients call them through LiteLLM's /mcp endpoint.
 mcp_servers:
-  # Hosted by Pirate Weather. The API key rides in the URL, so the whole URL
-  # lives in litellm.env and stays out of this file.
+  # Hosted by Pirate Weather.
+  # The API key rides in the URL, so the whole URL lives in litellm.env.
   pirate_weather:
     url: "os.environ/PIRATE_WEATHER_MCP_URL"
     transport: "http"
-    # Keys see no MCP servers unless granted. Weather is harmless, so every
-    # key gets it. Grant anything sensitive per key instead.
+    # Keys see no MCP servers unless granted.
+    # Weather is harmless, so every key gets it.
+    # Grant anything sensitive per key instead.
     allow_all_keys: true
-    # Every tool schema costs context on each request, and a long overlapping
-    # list makes small local models pick badly. These cover current conditions,
-    # forecasts and alerts.
+    # Every tool schema costs context on each request.
+    # A long overlapping list makes small local models pick badly.
+    # These cover current conditions, forecasts and alerts.
     allowed_tools:
       - "get_weather_summary"
       - "get_forecast"

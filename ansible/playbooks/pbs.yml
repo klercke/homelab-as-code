@@ -1,6 +1,5 @@
 ---
-# Backup servers come from the device inventory that terraform/substrate
-# generates (inventories/protonet/devices.yml).
+# Hosts come from the generated device inventory (inventories/protonet/devices.yml)
 - name: Proxmox Backup Server
   hosts: device_role_backup
   gather_facts: false
