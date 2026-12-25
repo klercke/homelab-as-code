@@ -1,5 +1,5 @@
 postgres_version: 18
-postgres_data_device: /dev/sdb
+postgres_data_device: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
 postgres_data_label: pgdata
 postgres_allowed_cidr: 10.0.20.0/24
 
