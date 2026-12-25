@@ -35,8 +35,7 @@ resource "proxmox_virtual_environment_vm" "substrate" {
     floating = try(each.value.gpu, null) != null ? 0 : try(each.value.memory_min, each.value.memory)
   }
 
-  # Prevent memory ballooning changes from rebooting VMs so that the reboots
-  # can be manually ordered.
+  # Prevent memory ballooning changes from rebooting VMs so that the reboots can be manually ordered.
   reboot_after_update = false
 
   disk {
@@ -114,8 +113,8 @@ resource "proxmox_virtual_environment_vm" "substrate" {
   }
 
   lifecycle {
-    # Power state is managed by hand (stopping guests is how RAM gets freed),
-    # so an apply never boots a VM that was shut down on purpose.
+    # Power state is managed by hand, since stopping guests is how RAM gets freed.
+    # An apply never boots a VM that was shut down on purpose.
     ignore_changes = [node_name, started, initialization[0].datastore_id]
 
     precondition {

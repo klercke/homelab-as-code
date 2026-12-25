@@ -1,6 +1,6 @@
 ---
-# A fresh PVE install ships the enterprise PVE and Ceph repositories, which
-# fail apt updates without a subscription. Ceph isn't used here.
+# A fresh PVE install ships the enterprise PVE and Ceph repositories, which fail apt updates without a subscription.
+# Ceph isn't used here.
 - name: Disable the enterprise repository
   tags: [install]
   ansible.builtin.copy:

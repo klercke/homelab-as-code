@@ -168,8 +168,7 @@ resource "netbox_device_primary_ip" "this" {
   ip_address_id = netbox_ip_address.device_mgmt[each.key].id
 }
 
-# Extra addresses from secondary_ips_v4, on the same mgmt interface (one
-# physical port, tagged VLANs).
+# Extra addresses from secondary_ips_v4, on the same mgmt interface (one physical port, tagged VLANs).
 resource "netbox_ip_address" "device_secondary" {
   for_each = module.registry.device_secondary_cidr_v4
 
@@ -181,8 +180,8 @@ resource "netbox_ip_address" "device_secondary" {
   tags         = [netbox_tag.hlac.name]
 }
 
-# Only devices with mgmt_iid_v6. hlac does not configure the address; the device
-# must already use it.
+# Only devices with mgmt_iid_v6.
+# hlac does not configure the address. The device must already use it.
 resource "netbox_ip_address" "device_mgmt_v6" {
   for_each = module.registry.device_mgmt_cidr_v6
 
@@ -201,7 +200,6 @@ resource "netbox_device_primary_ip" "v6" {
   ip_address_id      = netbox_ip_address.device_mgmt_v6[each.key].id
   ip_address_version = 6
 
-  # Prevents v4 and v6 addresses from beign written at the same time, causing
-  # errors.
+  # Prevents v4 and v6 addresses from being written at the same time, causing errors.
   depends_on = [netbox_device_primary_ip.this]
 }

@@ -1,6 +1,6 @@
-# Personal login users from protonet_login_users. Accounts are created without
-# a password (locked), so SSH keys are the only way in. Removing an entry from
-# the list does not delete the account; do that by hand.
+# Accounts are created without a password (locked), so SSH keys are the only way in.
+# Removing an entry from protonet_login_users does not delete the account.
+# Do that by hand.
 
 - name: Create login users
   ansible.builtin.user:
@@ -12,8 +12,7 @@
   loop_control:
     label: "{{ item.name }}"
 
-# exclusive keeps the file to the key in the repo, so a key added by hand on
-# the host is removed on the next run.
+# exclusive removes any key added by hand on the host on the next run.
 - name: Install login user SSH keys
   ansible.posix.authorized_key:
     user: "{{ item.name }}"

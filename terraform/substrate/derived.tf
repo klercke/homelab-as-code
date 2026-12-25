@@ -1,15 +1,13 @@
 # Derived network facts for Ansible
 #
-# Since Ansible can't read HCL (easily), this file creates a JSON file for
-# Ansible to operate off of.
-# The generated file can be committed as long as a substrate apply is always
-# done before Ansible operations.
+# Ansible can't read HCL (easily), so this file creates a JSON file for Ansible to operate off of.
+# The generated file can be committed as long as a substrate apply is always done before Ansible operations.
 resource "local_file" "derived_network" {
   filename        = "${path.root}/../../ansible/inventories/${var.ansible_inventory_name}/group_vars/all/hlac.json"
   file_permission = "0644"
 
-  # Trailing newline so the end-of-file-fixer hook doesn't edit a generated file,
-  # which local_file would then see as drift and recreate on every apply.
+  # Trailing newline so the end-of-file-fixer hook doesn't edit a generated file.
+  # local_file would see that as drift and recreate it on every apply.
   content = "${jsonencode({
     hlac = {
       _generated_by = "terraform/substrate, do not edit by hand"
@@ -137,11 +135,11 @@ resource "local_file" "derived_network" {
 
 # Ansible inventory for physical devices
 #
-# The Proxmox dynamic inventory only sees hlac-tagged guests, so hosts that are
-# real machines (hypervisors, backup servers) are listed here instead, grouped
-# by registry role as device_role_<role>.
-# Only active devices with a management address are included; hand-built guests
-# (unmanaged-vm) are not hlac's to configure and are left out.
+# The Proxmox dynamic inventory only sees hlac-tagged guests.
+# Real machines (hypervisors, backup servers) are listed here instead.
+# They are grouped by registry role as device_role_<role>.
+# Only active devices with a management address are included.
+# Hand-built guests (unmanaged-vm) are not hlac's to configure and are left out.
 locals {
   inventory_devices = {
     for k, d in module.registry.devices : k => d
@@ -174,8 +172,8 @@ resource "local_file" "devices_inventory" {
 
 # Ansible inventory for cloud hosts
 #
-# Grouped the same way the Proxmox inventory does (tag_hlac, tag_role_<role>),
-# so base and role playbooks pick them up unchanged, plus a cloud group.
+# Grouped like the Proxmox inventory (tag_hlac, tag_role_<role>) so playbooks pick them up unchanged.
+# Also adds a cloud group.
 resource "local_file" "cloud_inventory" {
   filename        = "${path.root}/../../ansible/inventories/${var.ansible_inventory_name}/cloud.yml"
   file_permission = "0644"

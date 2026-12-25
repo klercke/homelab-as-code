@@ -46,9 +46,10 @@
   loop_control:
     label: "{{ item.item }}"
 
-# The secret is only ever shown at creation. Store it in SOPS straight away;
-# if it is lost, delete the token and rerun the role. The command prints
-# "Result: " followed by JSON.
+# The secret is only shown at creation.
+# Store it in SOPS right away.
+# If it is lost, delete the token and rerun the role.
+# The command prints "Result: " followed by JSON.
 - name: Show new token secrets once
   tags: [config]
   vars:
@@ -68,8 +69,8 @@
   register: _pbs_acls
   changed_when: false
 
-# A token's effective rights are the intersection of its own ACL and its
-# user's, so both need DatastoreBackup on the datastore.
+# A token's effective rights are the intersection of its own ACL and its user's.
+# Both need DatastoreBackup on the datastore.
 - name: Grant DatastoreBackup on the datastore
   tags: [config]
   vars:
@@ -92,8 +93,9 @@
     | list | length == 0
   changed_when: true
 
-# Wasabi is filled by the sync job, not by PVE, so hosts only read it, to
-# restore when the local pool is gone. DatastoreReader sees every group.
+# Wasabi is filled by the sync job, not by PVE.
+# Hosts only read it, to restore when the local pool is gone.
+# DatastoreReader sees every group.
 - name: Grant DatastoreReader on the Wasabi datastore
   tags: [config]
   vars:

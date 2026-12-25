@@ -1,6 +1,6 @@
 # PCI devices that guests can take, from pci_devices in devices.yaml.
-# An API token can't pass a raw PCI address through, so each device becomes a
-# cluster resource mapping that a VM's hostpci refers to by name.
+# An API token can't pass a raw PCI address through.
+# Each device becomes a cluster resource mapping that a VM's hostpci refers to by name.
 locals {
   pci_devices = merge({}, [
     for node, d in module.registry.devices : {

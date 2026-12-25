@@ -5,8 +5,7 @@
 #   just role llm                  run a single role playbook
 #   just base --limit netbox01     extra args pass through to ansible-playbook
 #
-# Each directory's .envrc holds its own credentials, so every recipe runs
-# through `direnv exec` in that directory instead of relying on the shell.
+# Each directory's .envrc holds its own credentials, so every recipe runs through `direnv exec` in that directory.
 
 # Role playbooks, in dependency order
 roles := "postgres valkey netbox powerdns recursor kea monitoring llm inference immich caddy edge pbs netbird wings protobot web"
@@ -71,5 +70,5 @@ service: substrate platform
 iso host source_iso *args:
     scripts/build-installer-iso.sh {{ args }} {{ host }} {{ source_iso }}
 
-# Run all jobs necessary to add a new unmanged device
+# Run all jobs necessary to add a new unmanaged device
 device: substrate platform firewall inventory

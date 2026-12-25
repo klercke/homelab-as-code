@@ -3,8 +3,8 @@ monitoring_data_device: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
 monitoring_data_label: mondata
 monitoring_data_dir: /var/lib/monitoring
 
-# Size-based retention self-limits as the series count grows, unlike a time
-# limit which balloons when exporters are added.
+# Size-based retention self-limits as the series count grows.
+# A time limit would balloon when exporters are added.
 prometheus_version: "3.13.1"
 prometheus_sha256: "962b812371aff838d152b6ff2d56fdb7a6396f5542f48ebf73421b9721f0d103"
 prometheus_port: 9090
@@ -26,8 +26,7 @@ grafana_dashboards:
   - { id: 1860, name: "node-exporter-full" }
   - { id: 9628, name: "postgresql" }
 
-# Grafana is fronted by caddy01, so only the proxy and the management VLAN
-# need direct access to the UI.
+# Grafana is fronted by caddy01, so only the proxy and the management VLAN need direct access.
 monitoring_ui_allowed:
   - "10.0.20.19/32"
   - "10.0.60.0/24"

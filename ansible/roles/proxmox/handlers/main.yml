@@ -5,8 +5,8 @@
     state: restarted
   loop: "{{ ansible_facts.services.keys() | intersect(['pveproxy.service', 'proxmox-backup-proxy.service']) }}"
 
-# ifreload comes with ifupdown2, which PVE and PBS both install. Turning
-# autoconf off doesn't remove addresses SLAAC already made, so drop those.
+# ifreload comes with ifupdown2, which PVE and PBS both install.
+# Turning autoconf off doesn't remove addresses SLAAC already made, so drop those.
 - name: Reload networking
   ansible.builtin.shell: |
     set -e

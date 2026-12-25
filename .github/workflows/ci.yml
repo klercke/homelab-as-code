@@ -26,7 +26,7 @@ jobs:
             access-tokens = github.com=${{ github.token }}
 
       # tofu validate needs providers and tflint needs its plugins.
-      # Backends are skipped since validation shouldn't touch state.
+      # Backends are skipped because validation should not touch state.
       - name: Initialize OpenTofu and tflint
         env:
           GITHUB_TOKEN: ${{ github.token }}

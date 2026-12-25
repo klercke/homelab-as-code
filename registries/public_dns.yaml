@@ -1,15 +1,14 @@
 ---
-# Public DNS for ptxe.dev, served by Cloudflare and applied by
-# terraform/cloudflare.
+# Public DNS for ptxe.dev, served by Cloudflare and applied by terraform/cloudflare.
 #
-# The apex A record is managed by DDNS on fw01
-# Anything that points home is a CNAME to ptxe.dev (or an SRV targeting it), so
-# it follows the WAN address automatically.
+# The apex A record is managed by DDNS on fw01.
+# Anything that points home is a CNAME to ptxe.dev (or an SRV targeting it).
+# That makes it follow the WAN address automatically.
 #
 # Keys are stable identifiers.
 # Renaming a key replaces the record.
 #
-# All string values are quoted deliberately, see README
+# All string values are quoted: see README.md
 
 zones:
   "ptxe.dev":

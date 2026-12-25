@@ -7,8 +7,8 @@ After=network-online.target
 [Container]
 Image={{ llm_litellm_image }}
 ContainerName=litellm
-# Host networking so firewalld governs the port directly; published container
-# ports are DNAT'd ahead of the host's input rules.
+# Host networking so firewalld governs the port directly.
+# Published container ports are DNAT'd ahead of the host's input rules.
 Network=host
 EnvironmentFile={{ llm_config_dir }}/litellm.env
 Volume={{ llm_config_dir }}/litellm.yaml:/app/config.yaml:ro,Z

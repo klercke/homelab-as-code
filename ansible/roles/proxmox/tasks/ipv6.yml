@@ -1,6 +1,5 @@
 ---
-# Same layout as the stanza the PVE installer and web UI write, so the web
-# UI keeps showing and editing it.
+# Same layout as the stanza the PVE installer and web UI write, so the web UI keeps showing and editing it.
 - name: Read the interfaces file
   tags: [config]
   ansible.builtin.slurp:
@@ -23,8 +22,7 @@
     is not search('(?m)^iface ' ~ (proxmox_ipv6_iface | regex_escape) ~ ' inet6 ')
   notify: Reload networking
 
-# Once the stanza exists, whether written above or by hand, keep its options
-# right.
+# Once the stanza exists, whether written above or by hand, keep its options right
 - name: Set the IPv6 options
   tags: [config]
   community.general.interfaces_file:

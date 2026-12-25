@@ -62,8 +62,7 @@
     group: "{{ web_deploy_user }}"
     mode: "0700"
 
-# One key per deploy target, each locked to a write-only rsync into its own
-# directory.
+# One key per deploy target, each locked to a write-only rsync into its own directory.
 # See templates/authorized_keys.j2.
 - name: Lock the deploy keys to rrsync
   tags: [deploy]
@@ -135,8 +134,7 @@
     state: enabled
 
 # Logs with visitor IPs are kept 14 days, per the privacy page.
-# Rotate the journal daily and drop files after 13 days, so no entry outlives
-# ~14.
+# Rotate the journal daily and drop files after 13 days, so no entry outlives ~14.
 - name: Create journald drop-in directory
   tags: [logging]
   ansible.builtin.file:

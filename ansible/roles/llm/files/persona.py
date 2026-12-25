@@ -1,17 +1,16 @@
 # Managed by Ansible. Local changes will be overwritten.
 #
 # LiteLLM hook that gives every client the same persona (Huginn).
-# Prompts are assembled by the llm role from prompts/ in hlac into
-# persona.json next to this file.
-# The calling key's alias picks the surface; keys with no surface pass through untouched.
+# The llm role assembles prompts from prompts/ in hlac into persona.json next to this file.
+# The calling key's alias picks the surface.
+# Keys with no surface pass through untouched.
 #
 # Context comes in two tiers.
 # Shareable context goes to every model, cloud included.
-# Private context and the user's name go only to deployments whose model_info
-# sets private_ok, which litellm.yaml does for local models only.
-# The hook runs once per attempt, after the router has picked a deployment,
-# so a request that falls back from a local model to a cloud one loses the
-# private tier on the way.
+# Private context and the user's name go only to deployments whose model_info sets private_ok.
+# litellm.yaml sets private_ok for local models only.
+# The hook runs once per attempt, after the router has picked a deployment.
+# A request that falls back from a local model to a cloud one therefore loses the private tier.
 # Anything without the flag counts as cloud.
 import json
 import logging
@@ -21,8 +20,8 @@ from zoneinfo import ZoneInfo
 
 from litellm.integrations.custom_logger import CustomLogger
 
-# LiteLLM leaves third-party loggers unconfigured, so give this one a handler
-# to make the tier decisions show up in the container log.
+# LiteLLM leaves third-party loggers unconfigured.
+# This handler puts the tier decisions in the container log.
 log = logging.getLogger("persona")
 if not log.handlers:
     _handler = logging.StreamHandler()
@@ -98,8 +97,7 @@ class Persona(CustomLogger):
             parts.append(surface["private"])
         text = "\n\n".join(p for p in parts if p)
         text = text.replace("{{USER_NAME}}", name or "the user")
-        # Only the date by default, so the prompt stays the same all day and
-        # prompt caches, both cloud and local, can reuse it.
+        # Only the date by default, so the prompt stays the same all day and prompt caches can reuse it.
         # Surfaces with clock set also get the time, at the cost of the cache.
         now = datetime.now(TZ)
         text += f"\n\nCurrent date: {now:%A, %B} {now.day}, {now:%Y}"

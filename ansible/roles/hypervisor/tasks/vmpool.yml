@@ -31,10 +31,9 @@
         that: _hv_vmpool_disks | length == hypervisor_vmpool_serials | length
         fail_msg: "Expected disks {{ hypervisor_vmpool_serials }}, found {{ _hv_vmpool_disks }}."
 
-    # The installer leaves partitions 1-3 (BIOS boot, ESP, rpool). Partition
-    # 4 is either absent (create it), ours from an earlier run (reuse it), or
-    # something else (stop). Read the GPT itself: the kernel may not know about
-    # a partition yet while the disk is in use.
+    # The installer leaves partitions 1-3 (BIOS boot, ESP, rpool).
+    # Partition 4 is either absent (create it), ours from an earlier run (reuse it), or something else (stop).
+    # Read the GPT itself since the kernel may not know about a partition yet while the disk is in use.
     - name: Read partition 4
       ansible.builtin.command:
         argv: [sgdisk, -i, "4", "{{ item }}"]
@@ -63,7 +62,7 @@
       changed_when: true
 
     # rpool is on these disks, so the kernel won't reread the whole table.
-    # partx (util-linux, always installed) adds the new partition alone.
+    # partx adds the new partition alone.
     - name: Tell the kernel about the new partitions
       ansible.builtin.command:
         argv: [partx, --update, "{{ item }}"]

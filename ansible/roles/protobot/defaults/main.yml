@@ -12,8 +12,7 @@ protobot_seed_tags:
 protobot_registry_image: "ghcr.io/klercke/protobot"
 
 # Runs the containers and receives CI deploys.
-# The home lives under /home so SELinux labels it the way rootless podman
-# expects.
+# The home lives under /home so SELinux labels it the way rootless podman expects.
 protobot_user: "protobot"
 protobot_home: "/home/protobot"
 protobot_config_dir: "{{ protobot_home }}/config"

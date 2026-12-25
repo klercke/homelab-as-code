@@ -6,8 +6,8 @@ module "registry" {
 }
 
 locals {
-  # This module owns L1 (substrate) only
-  # Filtering here means adding an L2 host to the registry doesn't silently pull it into the substrate state
+  # This module owns L1 (substrate) only.
+  # Filtering here means adding an L2 host to the registry doesn't silently pull it into the substrate state.
   substrate = {
     for k, v in module.registry.hosts : k => v if v.layer == "l1"
   }
@@ -45,9 +45,8 @@ locals {
         ssh_authorized_keys = local.authorized_keys
       }]
       # sshd listens on 22 and ssh_port.
-      # Only ssh_port is open in the Linode firewall; 22 is kept as a way back
-      # in if the port move fails (manually open it in the firewall
-      # temporarily).
+      # Only ssh_port is open in the Linode firewall.
+      # 22 is kept as a way back in if the port move fails (manually open it in the firewall temporarily).
       # The web role removes it when webssh needs 22.
       # Ansible owns this file after the first run.
       write_files = [{

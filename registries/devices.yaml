@@ -1,9 +1,9 @@
 ---
 # ProtoNet physical device registry.
 #
-# Device types marked `library: true` exist in netbox-community/devicetype-library
+# Device types marked `library: true` exist in netbox-community/devicetype-library.
 #
-# All string values are quoted deliberately: see README.md.
+# All string values are quoted: see README.md.
 
 locations:
   basement:
@@ -43,7 +43,7 @@ device_roles:
     color: "9e9e9e"  # #9e9e9e
   passive:
     name: "Passive"
-    color: "607d8b"  # #607db8
+    color: "607d8b"  # #607d8b
   shelf:
     name: "Shelf"
     color: "795548"  # #795548
@@ -156,7 +156,7 @@ device_types:
   liebert-gxt4-1000rt120:
     manufacturer: "Vertiv"
     model: "Liebert GXT4-1000RT120"
-    # Nominally 2U, but mounts poorly and blocks the unit above it
+    # Nominally 2U, but it mounts poorly and blocks the unit above it.
     u_height: 3
     full_depth: true
     library: false
@@ -190,7 +190,7 @@ device_types:
     library: false
 
   # A guest built by hand outside hlac.
-  # Registered so its name resolves and its address stays reserved; nothing manages it.
+  # Registered so its name resolves and its address stays reserved. Nothing manages it.
   unmanaged-vm:
     manufacturer: "Generic"
     model: "Unmanaged VM"

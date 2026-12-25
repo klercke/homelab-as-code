@@ -1,6 +1,5 @@
 ---
-# Needs wasabi_access_key and wasabi_secret_key, which the playbook loads
-# from secrets/infra.sops.yaml.
+# Needs wasabi_access_key and wasabi_secret_key, which the playbook loads from secrets/infra.sops.yaml.
 - name: Read S3 endpoints
   tags: [config]
   ansible.builtin.command:
@@ -29,8 +28,7 @@
       - "{{ wasabi_access_key }}"
       - --secret-key
       - "{{ wasabi_secret_key }}"
-  # The secret key is never listed back, so a rotated secret needs
-  # -e pbs_wasabi_rotate=true to push it.
+  # The secret key is never listed back, so a rotated secret needs -e pbs_wasabi_rotate=true to push it.
   when: >-
     not _have
     or (pbs_wasabi_rotate | default(false) | bool)
@@ -60,9 +58,9 @@
   register: _pbs_datastores
   changed_when: false
 
-# reuse-datastore keeps the chunks already in the bucket. overwrite-in-use
-# takes over the in-use marker the old PBS left behind, which is only safe
-# because that server is shut down.
+# reuse-datastore keeps the chunks already in the bucket.
+# overwrite-in-use takes over the in-use marker the old PBS left behind.
+# That is only safe because the old server is shut down.
 - name: Attach the Wasabi datastore
   tags: [config]
   ansible.builtin.command:
@@ -161,8 +159,8 @@
   changed_when: false
 
 # No --remote makes this a local sync between datastores on this host.
-# encrypted-only keeps unencrypted snapshots off Wasabi: PVE encrypts on
-# the client, and this server never sees the key.
+# encrypted-only keeps unencrypted snapshots off Wasabi.
+# PVE encrypts on the client, and this server never sees the key.
 - name: Set the local to Wasabi sync job
   tags: [config]
   vars:

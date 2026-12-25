@@ -1,6 +1,5 @@
 # Managed by Ansible. Generated from registries/models.yaml.
-# healthCheckTimeout covers first use, when llama-server downloads the GGUF
-# before it starts listening.
+# healthCheckTimeout covers first use, when llama-server downloads the GGUF before it starts listening.
 healthCheckTimeout: 1800
 models:
 {% for name, m in llm_models.models | dictsort if m.worker == inventory_hostname %}

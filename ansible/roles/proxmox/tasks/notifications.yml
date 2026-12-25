@@ -23,9 +23,9 @@
   when: (_have | sort) != (proxmox_notify_severities | sort)
   changed_when: true
 
-# PBS ships default-matcher with invert-match and a type=prune rule ("all but
-# successful prunes"). Left in place, they invert the severity filter above
-# into "all but failed prunes", so drop every rule but the severity one.
+# PBS ships default-matcher with invert-match and a type=prune rule ("all but successful prunes").
+# Left in place, they invert the severity filter above into "all but failed prunes".
+# So drop every rule but the severity one.
 - name: Drop other rules from the default matcher
   tags: [config]
   vars:

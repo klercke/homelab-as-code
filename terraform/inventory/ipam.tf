@@ -80,7 +80,7 @@ resource "netbox_virtual_machine" "this" {
   status      = "active"
   vcpus       = each.value.cores
   memory_mb   = each.value.memory
-  # Netbox's disk size calculatons can be inconsistent, so set it ourselves
+  # Netbox's disk size calculations can be inconsistent, so set it ourselves
   disk_size_mb = (each.value.disk + try(each.value.data_disk, 0) + try(each.value.backup_disk, 0)) * 1024
   description  = each.value.description
   tags         = [netbox_tag.hlac.name, netbox_tag.crit[tostring(each.value.crit)].name]
@@ -127,8 +127,7 @@ resource "netbox_primary_ip" "this" {
   virtual_machine_id = netbox_virtual_machine.this[each.key].id
   ip_address_id      = netbox_ip_address.this[each.key].id
 
-  # Prevent a race condition where the primary IP rewrites the VM object while
-  # disk size is being calculated
+  # Prevent a race condition where the primary IP rewrites the VM object while disk size is being calculated
   depends_on = [netbox_virtual_disk.this]
 }
 
@@ -151,8 +150,7 @@ resource "netbox_primary_ip" "v6" {
   ip_address_id      = netbox_ip_address.v6[each.key].id
   ip_address_version = 6
 
-  # Prevent v4 and v6 addresses from being written at the same time, casuing
-  # errors.
+  # Prevent v4 and v6 addresses from being written at the same time, causing errors.
   depends_on = [netbox_primary_ip.this]
 }
 

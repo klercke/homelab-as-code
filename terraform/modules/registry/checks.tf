@@ -141,8 +141,8 @@ check "memory_min_within_memory" {
   }
 }
 
-# Hand-built guests outside hlac are registered as devices; a host must never
-# be derived onto one of their addresses.
+# Hand-built guests outside hlac are registered as devices.
+# A host must never be derived onto one of their addresses.
 check "host_ips_clear_of_devices" {
   assert {
     condition = length(setintersection(

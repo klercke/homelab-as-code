@@ -1,9 +1,7 @@
 # Split horizon for exposed services.
-# Each public hostname gets its own small zone here, answered with the edge
-# proxy's internal addresses.
-# The recursorsforward exactly these names, so the rest of ptxe.dev still
-# resolves through Cloudflare and internal clients never hairpin through the
-# WAN or NAT64.
+# Each public hostname gets its own small zone here, answered with the edge proxy's internal addresses.
+# The recursor forwards only these names, so the rest of ptxe.dev still resolves through Cloudflare.
+# Internal clients never hairpin through the WAN or NAT64.
 resource "powerdns_zone" "exposed" {
   for_each = module.registry.exposed_services
 

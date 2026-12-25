@@ -3,8 +3,7 @@
 Description=Immich server
 Wants=network-online.target immich-postgres.service immich-ml.service
 After=network-online.target immich-postgres.service immich-ml.service
-# Never start against an empty mount point: Immich would see a missing
-# library rather than fail.
+# Never start against an empty mount point since Immich would see a missing library instead of failing.
 RequiresMountsFor={{ immich_media_location }}
 
 [Container]

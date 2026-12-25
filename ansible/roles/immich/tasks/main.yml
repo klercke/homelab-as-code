@@ -100,8 +100,7 @@
   no_log: true
   notify: Restart immich-stack
 
-# Pull outside systemd: the server and ML images are large, and pulling as
-# part of unit start can run past TimeoutStartSec.
+# Pull outside systemd so a slow pull can't run past TimeoutStartSec.
 - name: Pull container images
   tags: [install]
   ansible.builtin.shell:
@@ -159,8 +158,7 @@
     state: enabled
   loop: "{{ immich_public_proxy_allowed_hosts | product([immich_public_proxy_port, immich_public_proxy_upload_port]) | list }}"
 
-# Quadlet units are generated, so they can't be enabled; WantedBy in the
-# .container file handles boot. This only starts them the first time.
+# Quadlet units can't be enabled, so this only starts them the first time.
 - name: Start services
   tags: [service]
   ansible.builtin.systemd_service:

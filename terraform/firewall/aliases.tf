@@ -9,8 +9,7 @@ resource "opnsense_firewall_alias" "node" {
 
 
   lifecycle {
-    # Without this, a node alias cant be destroyed while it's a member of a
-    # role alias.
+    # Without this, a node alias can't be destroyed while it's a member of a role alias.
     create_before_destroy = true
   }
 }
@@ -30,7 +29,7 @@ resource "opnsense_firewall_alias" "role" {
 # - ULA
 # - Each site's IPv6 delegation
 #
-# Rules can negate this to mean "the internet"
+# Rules can negate this to mean "the internet".
 resource "opnsense_firewall_alias" "internal" {
   name = "net_internal"
   type = "network"

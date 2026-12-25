@@ -14,8 +14,8 @@ scrape_configs:
       - targets: ["localhost:{{ prometheus_port }}"]
 
 {% for name, job in monitoring_scrape_jobs | dictsort %}
-  # Targets and labels come from the registries. Prometheus watches this
-  # directory, so a new host needs no config change here.
+  # Targets and labels come from the registries.
+  # Prometheus watches this directory, so a new host needs no config change here.
   - job_name: {{ name }}
     file_sd_configs:
       - files: ["/etc/prometheus/targets/{{ name }}.yml"]

@@ -1,6 +1,5 @@
 # Cloud hosts (registries/cloud.yaml).
-# Addresses and sizes come from the provider via the hlac.json substrate
-# generates, not from the registry.
+# Addresses and sizes come from the provider via the hlac.json substrate generates, not from the registry.
 
 resource "netbox_site" "cloud" {
   for_each = local.cloud_sites

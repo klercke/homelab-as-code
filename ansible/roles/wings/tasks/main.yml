@@ -168,7 +168,7 @@
     state: enabled
   loop: "{{ wings_api_allowed_hosts }}"
 
-# Game ports need no rules here, Docker publishes them with its own forwarding rules.
+# Game ports need no rules here since Docker publishes them with its own forwarding rules.
 - name: Allow SFTP
   tags: [firewall]
   ansible.posix.firewalld:

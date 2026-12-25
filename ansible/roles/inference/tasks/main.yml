@@ -142,8 +142,7 @@
     immediate: true
     state: enabled
 
-# Quadlet units are generated, so they can't be enabled; WantedBy in the
-# .container file handles boot. This only starts it the first time.
+# Quadlet units can't be enabled, so this only starts it the first time.
 - name: Start llama-swap
   tags: [service]
   ansible.builtin.systemd_service:
