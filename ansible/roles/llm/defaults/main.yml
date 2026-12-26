@@ -87,3 +87,21 @@ llm_keys:
   - alias: "home-assistant"
     secret: "litellm_homeassistant_key"
     models: "{{ llm_models.models.keys() | list | sort }}"
+  # OpenCode on every client that talks to the gateway.
+  # Models match the protonet list in nixcfg modules/dev/opencode/opencode.jsonc.
+  - alias: "opencode"
+    secret: "litellm_opencode_key"
+    models:
+      - "qwen4-35b"
+      - "gpt-oss-20b"
+      - "devstral-small-24b"
+      - "gemma-moe"
+      - "gemma-12b"
+      - "qwen-9b"
+      - "qwen-27b"
+      - "gemma-12b-abliterated"
+      - "gemma-12b-utility"
+      - "opus"
+      - "sonnet"
+      - "haiku"
+      - "fable"
