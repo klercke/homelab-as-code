@@ -36,14 +36,17 @@ models:
   # mmap with lazy loading keeps the engram table (per_layer_token_embd) on SSD.
   # llama.cpp warns to use --load-mode none with CPU experts, but that would load the table into memory.
   # --n-cpu-moe keeps that many layers of experts in system RAM.
-  # 20 is a starting guess: raise it if loading runs out of VRAM, lower it while nvtop shows headroom.
+  # A larger micro-batch spreads the cost of moving CPU experts to the GPU over more prompt tokens.
+  # -ub 2048 roughly doubled prompt processing over the default 512 on llama-bench.
+  # 18 leaves about 1.5 GiB of VRAM free with the desktop running at the full 64k context.
+  # 16 left under 1 GiB, and 12 and below gave erratic prompt processing, likely from VRAM pressure.
   qwen4-35b:
     worker: "thor"
     hf: "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS"
     ctx: 65536
     ttl: 900
-    args: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --n-cpu-moe 20 --no-mmproj-offload -np 1
-      -fa on -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0"
+    args: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --n-cpu-moe 18 -ub 2048
+      --no-mmproj-offload -np 1 -fa on -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0"
 
   # Reasoning and planning. MXFP4 is the native format, so there is no quant tag.
   gpt-oss-20b:
