@@ -1,23 +1,27 @@
 # Managed by Ansible. Local changes will be overwritten.
 #
 # LiteLLM hook that picks another model when a local one can't take a request.
-# It acts on two problems only: the worker doesn't answer, or the prompt is too long.
+# It acts on two problems only: the worker doesn't answer, or the prompt and reply do not fit.
 # Errors from a worker that is up go back to the client unchanged.
 #
 # LiteLLM's own fallbacks are not used.
 # They fire on almost any error and ignore which models the key may use.
 # This hook runs before routing and checks every candidate against the key.
+import json
 import logging
 import re
+from pathlib import Path
 
 import httpx
 import litellm
 from fastapi import HTTPException
 from litellm.integrations.custom_logger import CustomLogger
 from litellm.proxy.auth.auth_checks import can_key_call_model
-from persona import CONFIG
 
 log = logging.getLogger("persona.fallback")
+
+# LiteLLM loads hooks by file path, so persona.py may not be importable as a module.
+CONFIG = json.loads((Path(__file__).parent / "persona.json").read_text())
 
 FOOTER = "\n\n_Answered by {}: {}._"
 FOOTER_RE = re.compile(r"\n\n_Answered by [a-z0-9-]+: [^\n]*\._\s*$")
@@ -71,6 +75,8 @@ class Fallback(CustomLogger):
 
         online = {}
         tokens = _tokens(data, user_api_key_dict.key_alias)
+        # The context window holds the reply as well as the prompt
+        reply = data.get("max_completion_tokens") or data.get("max_tokens") or 0
 
         async def problem(name):
             target = deployment(name)
@@ -82,8 +88,8 @@ class Fallback(CustomLogger):
                 online[base] = await _online(base)
             if not online[base]:
                 return f"{name} is offline"
-            if tokens > info["max_input_tokens"] * CONTEXT_SHARE:
-                return f"the prompt is too long for {name}"
+            if tokens + reply > info["max_input_tokens"] * CONTEXT_SHARE:
+                return f"the prompt and reply do not fit in {name}"
             return None
 
         requested = data.get("model")
@@ -126,6 +132,9 @@ class Fallback(CustomLogger):
                     extra = chunk.model_copy(deep=True)
                     extra.choices[0].finish_reason = None
                     extra.choices[0].delta.content = footer
+                    # A copy would send the final chunk's tool calls and usage a second time
+                    extra.choices[0].delta.tool_calls = None
+                    extra.usage = None
                     yield extra
                 footer = None
             yield chunk
