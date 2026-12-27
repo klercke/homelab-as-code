@@ -7,6 +7,8 @@ model_list:
       model: "openai/{{ name }}"
       api_base: "{{ llm_models.workers[m.worker].url }}/v1"
       api_key: "none"
+      # The fallback hook handles a dead worker, and a retry would only repeat a long wait
+      num_retries: 0
 {% if m.thinking is defined and not m.thinking %}
       extra_body:
         chat_template_kwargs:
@@ -15,6 +17,9 @@ model_list:
     model_info:
       # Local deployment: may receive the private persona tier (files/persona.py)
       private_ok: true
+      # Read by files/fallback.py
+      max_input_tokens: {{ m.ctx }}
+      fallbacks: {{ m.fallbacks | default([]) | to_json }}
 {% endfor %}
 {% for name, e in llm_models.embeddings | dictsort %}
   - model_name: "{{ name }}"
@@ -47,8 +52,19 @@ model_list:
 litellm_settings:
   # Clients send params some backends reject, so drop them instead of erroring
   drop_params: true
-  # Huginn's persona for every client key (files/persona.py)
-  callbacks: persona.proxy_handler_instance
+  callbacks:
+    # Huginn's persona for every client key (files/persona.py)
+    - "persona.proxy_handler_instance"
+    # Another model when a worker is offline or a prompt is too long (files/fallback.py)
+    - "fallback.proxy_handler_instance"
+
+router_settings:
+  # Longest silence allowed from a model, in seconds.
+  # llama-swap gives a first download 1800 seconds, so this sits just above it.
+  timeout: 1860
+  # Every model has one deployment, so a cooldown would only block it.
+  # files/fallback.py checks workers on each request instead.
+  disable_cooldowns: true
 
 # Tools for every key. Clients call them through LiteLLM's /mcp endpoint.
 mcp_servers:

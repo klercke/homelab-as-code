@@ -5,6 +5,16 @@
     file: "{{ playbook_dir }}/../../registries/models.yaml"
     name: llm_models
 
+- name: Check that fallbacks name real models
+  tags: [always]
+  ansible.builtin.assert:
+    that: item.value.fallbacks | default([]) | difference(llm_models.models.keys() | list + llm_models.cloud.keys() | list) | length == 0
+    fail_msg: "{{ item.key }} in models.yaml has a fallback that is not a model."
+    quiet: true
+  loop: "{{ llm_models.models | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
 - name: Install podman
   tags: [install]
   ansible.builtin.dnf:
@@ -44,14 +54,17 @@
     mode: "0640"
   notify: Restart litellm
 
-- name: Install the persona hook
+- name: Install the LiteLLM hooks
   tags: [config]
   ansible.builtin.copy:
-    src: persona.py
-    dest: "{{ llm_config_dir }}/persona.py"
+    src: "{{ item }}"
+    dest: "{{ llm_config_dir }}/{{ item }}"
     owner: root
     group: root
     mode: "0640"
+  loop:
+    - persona.py
+    - fallback.py
   notify: Restart litellm
 
 - name: Write persona prompts

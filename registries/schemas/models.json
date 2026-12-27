@@ -67,6 +67,13 @@
           "thinking": {
             "type": "boolean",
             "description": "Whether or not thinking should be enabled."
+          },
+          "fallbacks": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/slug" },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Keys into models or cloud, tried in order when the worker is offline or the prompt is too long."
           }
         }
       }

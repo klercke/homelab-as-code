@@ -16,8 +16,12 @@
 # Repos with a vision projector (mmproj) get it automatically through -hf.
 # --no-mmproj-offload keeps the projector in system RAM where VRAM is tight.
 #
-# There is no automatic fallback to cloud models, since they cost money.
-# Cloud models are used only when a client asks for one by name.
+# `fallbacks` lists the models to try, in order, when a model's worker is offline or the prompt is too long for it.
+# Errors from a worker that is up never cause a fallback.
+# Cloud models cost money, so they go last.
+# A key only falls back to models it may use, so a key without cloud models never reaches one.
+# When a fallback answers, the reply ends with a line naming it, except on voice.
+# The llm role's files/fallback.py does all of this.
 #
 # All string values are quoted: see README.md.
 
@@ -45,6 +49,7 @@ models:
     hf: "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS"
     ctx: 65536
     ttl: 900
+    fallbacks: ["sonnet"]
     args: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --n-cpu-moe 18 -ub 2048
       --no-mmproj-offload -np 1 -fa on -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0"
 
@@ -54,6 +59,7 @@ models:
     hf: "ggml-org/gpt-oss-20b-GGUF"
     ctx: 32768
     ttl: 900
+    fallbacks: ["qwen4-35b", "sonnet"]
 
   # Agentic coding. IQ4_XS is about 12.8 GB. The q8_0 KV cache keeps 24K context in budget.
   devstral-small-24b:
@@ -61,6 +67,7 @@ models:
     hf: "bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF:IQ4_XS"
     ctx: 24576
     ttl: 900
+    fallbacks: ["qwen4-35b", "sonnet"]
     args: "-fa on -ctk q8_0 -ctv q8_0 --temp 0.15"
 
   # Open WebUI daily drivers
@@ -73,6 +80,7 @@ models:
     hf: "unsloth/gemma-4-26B-A4B-it-qat-GGUF:UD-Q4_K_XL"
     ctx: 16384
     ttl: 600
+    fallbacks: ["gemma-12b", "gemma-12b-utility", "haiku"]
     args: "--n-cpu-moe 6 --no-mmproj-offload -fa on --temp 1.0 --top-p 0.95 --top-k 64"
 
   # Fast vision model with room for long documents. About 6.7 GB.
@@ -81,6 +89,7 @@ models:
     hf: "unsloth/gemma-4-12b-it-qat-GGUF:UD-Q4_K_XL"
     ctx: 65536
     ttl: 600
+    fallbacks: ["gemma-12b-utility", "haiku"]
     args: "-fa on --temp 1.0 --top-p 0.95 --top-k 64"
 
   # Small, quick, vision, long context. Good for summaries and quick questions.
@@ -89,6 +98,7 @@ models:
     hf: "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL"
     ctx: 65536
     ttl: 600
+    fallbacks: ["gemma-12b-utility", "haiku"]
     args: "-fa on -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0"
 
   qwen-9b-voice:
@@ -96,6 +106,7 @@ models:
     hf: "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL"
     ctx: 16384
     ttl: 1800
+    fallbacks: ["gemma-12b-utility"]
     thinking: false
     args: "-fa on -ctk q8_0 -ctv q8_0 --reasoning-format deepseek --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0"
 
@@ -106,6 +117,7 @@ models:
     hf: "unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL"
     ctx: 16384
     ttl: 600
+    fallbacks: ["qwen-9b", "gemma-12b-utility", "haiku"]
     args: "--no-mmproj-offload -fa on -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0"
 
   # Gemma 4 12B with refusals removed (abliterated).
@@ -122,6 +134,7 @@ models:
     hf: "unsloth/gemma-4-12b-it-qat-GGUF:UD-Q4_K_XL"
     ctx: 16384
     ttl: 0  # keeps the model loaded 24/7
+    fallbacks: ["haiku"]
     thinking: false
     args: "--no-mmproj-offload -fa on -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 64"
 

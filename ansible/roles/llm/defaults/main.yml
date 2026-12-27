@@ -27,12 +27,13 @@ llm_searxng_port: 8888
 # The value comes from SOPS (litellm_openwebui_key).
 # The role registers it, so a rebuilt database gets the same key.
 # It can use every model.
-# The budget is in USD per budget duration and only counts cloud models.
+# The budget is in USD per budget duration and only counts cloud models, fallbacks included.
+# Once it is spent, LiteLLM refuses local models on this key too.
 llm_openwebui_key_alias: "open-webui"
 llm_openwebui_budget: 20
 llm_openwebui_budget_duration: "30d"
 
-# New chats start on this model, so a cloud model is only used when picked
+# New chats start on this model, so a cloud model is only used when picked or as a fallback (registries/models.yaml)
 llm_openwebui_default_model: "gemma-moe"
 
 # Embedding server (registries/models.yaml embeddings:).
@@ -54,6 +55,7 @@ llm_embed_memory_limit: "1g"
 # The private tier never reaches a cloud model.
 # Keys not listed here get no persona, which keeps scripts and benchmarks on the raw models.
 # Every prompt gets the current date; `clock: true` adds the time.
+# `footer: false` drops the line that names the model when a fallback answers (files/fallback.py).
 llm_prompts_dir: "{{ playbook_dir }}/../../prompts"
 llm_persona_timezone: "America/New_York"
 llm_persona_surfaces:
@@ -67,9 +69,11 @@ llm_persona_surfaces:
   # Home Assistant's Assist agent.
   # Anyone in the household may be speaking, so no personal context.
   # Voice needs the time of day, so it gets the clock and gives up caching.
+  # A footer would be read aloud, so it gets none.
   home-assistant:
     system: [core, user-voice, voice]
     clock: true
+    footer: false
 
 
 # LiteLLM keys the role registers and keeps in step.
@@ -83,6 +87,7 @@ llm_keys:
     budget_duration: "{{ llm_openwebui_budget_duration }}"
   # Home Assistant's Assist agent, local models only.
   # HA sends the state of every exposed entity with each request, so home data must never reach a cloud model.
+  # Fallbacks obey this list too, so an offline worker can't send a request to the cloud.
   # Local models cost nothing, so it needs no budget.
   - alias: "home-assistant"
     secret: "litellm_homeassistant_key"
