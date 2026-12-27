@@ -87,6 +87,11 @@ mcp_servers:
       - "get_daily_forecast"
       - "get_alerts"
       - "get_historical_weather"
+  # AWS documentation, skills and regional availability. Read-only, no AWS credentials.
+  aws_knowledge:
+    url: "https://knowledge-mcp.global.api.aws"
+    transport: "http"
+    allow_all_keys: true
 
 general_settings:
   master_key: "os.environ/LITELLM_MASTER_KEY"
