@@ -2,7 +2,7 @@
 # Pin both to a release tag before the first deploy.
 # Quadlets never pull a newer image on their own, so a tag change here is the only upgrade path.
 llm_litellm_image: "ghcr.io/berriai/litellm:v1.83.14-stable"
-llm_openwebui_image: "ghcr.io/open-webui/open-webui:v0.12.5"
+llm_openwebui_image: "ghcr.io/open-webui/open-webui:v0.14.3"
 
 llm_litellm_port: 4000
 llm_openwebui_port: 8080
@@ -34,7 +34,35 @@ llm_openwebui_budget: 20
 llm_openwebui_budget_duration: "30d"
 
 # New chats start on this model, so a cloud model is only used when picked or as a fallback (registries/models.yaml)
-llm_openwebui_default_model: "gemma-moe"
+llm_openwebui_default_model: "qwen4-35b"
+
+# Background work (titles, tags, retrieval queries) runs on this model instead of the chat's.
+# It stays loaded on inference01, so background work never swaps models mid-chat.
+llm_openwebui_system_model: "gemma-12b-utility"
+
+# Open WebUI tool connectors, each served by an MCP server in the LiteLLM config.
+# Admins see them under Connectors in the Integrations settings.
+# Each stays off in a chat until picked from the tools menu in the message box.
+# `path` is the MCP server name in litellm.yaml, which LiteLLM serves at /{path}/mcp.
+# `config.function_name_filter_list` (optional) limits which of its tools Open WebUI sees.
+# `config.enable` must stay true or the connector never appears at all.
+# The bearer key is the Open WebUI LiteLLM key from SOPS.
+llm_openwebui_tool_servers:
+  - path: "pirate_weather"
+    info:
+      id: "weather"
+      name: "Weather"
+      description: "Forecasts and alerts"
+    config:
+      enable: true
+      function_name_filter_list: "get_weather_summary,get_alerts"
+  - path: "aws_knowledge"
+    info:
+      id: "aws"
+      name: "AWS Knowledge"
+      description: "AWS documentation and regional availability"
+    config:
+      enable: true
 
 # Embedding server (registries/models.yaml embeddings:).
 # CPU-only llama.cpp on loopback, routed through LiteLLM like any other model.

@@ -49,7 +49,7 @@ models:
     hf: "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS"
     ctx: 65536
     ttl: 900
-    fallbacks: ["sonnet"]
+    fallbacks: ["gemma-12b-utility", "sonnet"]
     args: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --n-cpu-moe 18 -ub 2048
       --no-mmproj-offload -np 1 -fa on -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0"
 
